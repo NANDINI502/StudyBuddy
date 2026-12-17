@@ -194,7 +194,7 @@ function Practice({ concept, phase, onPassed, onCheck, onWaiting }) {
             ${result.revisit.demo && html`<p><a href=${`#/learn/${result.revisit.demo}`}>${tr("Play with it again", "Ise dobara khel kar dekhein")}</a></p>`}</div>`}
         ${result?.bridge && html`
           <div class="note"><h3>${result.bridge.name}</h3>${result.bridge.cards.map((c, i) => html`<p key=${i}>${c}</p>`)}</div>`}
-        ${result?.note === "eased" && html`<p class="note">${tr("Let's take this one more gently.", "Isko thoda aaram se karte hain.")}</p>`}
+        ${result?.note === "eased" && html`<p class="note">${tr("This one will show more steps, because the last check was tricky.", "Is baar zyada steps dikhenge, kyunki pichhla check mushkil raha.")}</p>`}
         ${result?.note === "stepped_up" && html`<p class="note">${tr("That went well. The next ideas will go deeper.", "Bahut badhiya. Agle ideas thode gehre honge.")}</p>`}
         ${result?.outcome === "failed" && html`<p class="note">${tr("Not there yet, and that is fine. Look at the explanation again, then come back.",
           "Abhi thoda baaki hai, koi baat nahi. Explanation dobara dekhein, phir aayein.")}</p>`}
@@ -247,10 +247,21 @@ function Report({ concept }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
   const send = async (event) => {
     event.preventDefault();
-    await api.post("/report", { concept, text: text.trim() });
-    setSent(true);
+    if (busy || !text.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post("/report", { concept, text: text.trim() });
+      setSent(true);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
   };
   if (sent) return html`<p class="small muted" role="status">${tr("Thanks. Your teacher can see this.", "Shukriya. Aapke teacher ise dekh sakte hain.")}</p>`;
   if (!open) return html`<button class="btn plain small" onClick=${() => setOpen(true)}>${tr("Something wrong?", "Kuch galat hai?")}</button>`;
@@ -258,7 +269,8 @@ function Report({ concept }) {
     <form onSubmit=${send}>
       <label for="report">${tr("What looks wrong?", "Kya galat lag raha hai?")}</label>
       <textarea id="report" maxlength="500" required value=${text} onInput=${(e) => setText(e.target.value)}/>
-      <p><button class="btn quiet">${tr("Send report", "Report bhejein")}</button></p>
+      <${ErrorNote} error=${error}/>
+      <p><button class="btn quiet" disabled=${busy}>${busy ? tr("Sending", "Bhej rahe hain") : tr("Send report", "Report bhejein")}</button></p>
     </form>`;
 }
 

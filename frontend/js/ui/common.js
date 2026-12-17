@@ -28,7 +28,10 @@ export function Header({ home = "#/", links = [], current, onLang, children }) {
 }
 
 export const Loading = ({ text }) => html`
-  <div class="loading" role="status"><i></i><i></i><i></i><span>${text ?? tr("Loading", "Load ho raha hai")}</span></div>`;
+  <div class="loading" role="status" aria-live="polite">
+    <span class="loading-mark" aria-hidden="true"></span>
+    <span>${text ?? tr("Loading", "Load ho raha hai")}</span>
+  </div>`;
 
 export const ErrorNote = ({ error, retry, children }) => error && html`
   <div class="note warn" role="alert">
@@ -49,25 +52,25 @@ export function Slider({ label, value, min, max, step, onInput, format = (v) => 
 }
 
 export function ReadAloud({ text }) {
-  const [voices, setVoices] = useState(() => speechSynthesis?.getVoices?.() ?? []);
+  const [voices, setVoices] = useState(() => window.speechSynthesis?.getVoices?.() ?? []);
   const [speaking, setSpeaking] = useState(false);
   useEffect(() => {
     if (!window.speechSynthesis) return;
-    const update = () => setVoices(speechSynthesis.getVoices());
-    speechSynthesis.addEventListener?.("voiceschanged", update);
+    const update = () => setVoices(window.speechSynthesis.getVoices());
+    window.speechSynthesis.addEventListener?.("voiceschanged", update);
     update();
-    return () => { speechSynthesis.removeEventListener?.("voiceschanged", update); speechSynthesis.cancel(); };
+    return () => { window.speechSynthesis.removeEventListener?.("voiceschanged", update); window.speechSynthesis.cancel(); };
   }, []);
   if (!voices.length) return null;
 
   const toggle = () => {
-    speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
     if (speaking) return setSpeaking(false);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-IN";
     utterance.onend = () => setSpeaking(false);
     setSpeaking(true);
-    speechSynthesis.speak(utterance);
+    window.speechSynthesis.speak(utterance);
   };
   return html`<button type="button" class="btn quiet" onClick=${toggle}>
     ${speaking ? tr("Stop reading", "Padhna rokein") : tr("Read aloud", "Padh kar sunayein")}</button>`;

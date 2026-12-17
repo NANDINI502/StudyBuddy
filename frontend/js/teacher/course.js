@@ -44,6 +44,7 @@ function MapEditor({ client, course, summarised, onSaved, onRestart }) {
   const [concepts, setConcepts] = useState(course.concepts);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   useEffect(() => setConcepts(course.concepts), [course]);
 
   const change = (id, patch) => { setSaved(false); setConcepts(concepts.map((c) => (c.id === id ? { ...c, ...patch } : c))); };
@@ -52,6 +53,8 @@ function MapEditor({ client, course, summarised, onSaved, onRestart }) {
   });
   const remove = (id) => setConcepts(concepts.filter((c) => c.id !== id).map((c) => ({ ...c, needs: c.needs.filter((n) => n !== id) })));
   const save = async () => {
+    if (saving) return;
+    setSaving(true);
     setError(null);
     try {
       await client.put("/course", { concepts: concepts.map(({ id, name, goal, needs }) => ({ id, name, goal, needs })) });
@@ -59,6 +62,8 @@ function MapEditor({ client, course, summarised, onSaved, onRestart }) {
       onSaved();
     } catch (e) {
       setError(e);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -88,8 +93,9 @@ function MapEditor({ client, course, summarised, onSaved, onRestart }) {
       </ol>
       <${ErrorNote} error=${error}/>
       <div class="row">
-        <button class="btn" onClick=${save}>${course.status === "draft" ? tr("Approve the map", "Map approve karein") : tr("Save the map", "Map save karein")}</button>
-        <button class="btn quiet" onClick=${onRestart}>${tr("Start again from notes", "Notes se dobara shuru karein")}</button>
+        <button class="btn" disabled=${saving} aria-busy=${String(saving)} onClick=${save}>
+          ${saving ? tr("Saving", "Save ho raha hai") : course.status === "draft" ? tr("Approve the map", "Map approve karein") : tr("Save the map", "Map save karein")}</button>
+        <button class="btn quiet" disabled=${saving} onClick=${onRestart}>${tr("Start again from notes", "Notes se dobara shuru karein")}</button>
       </div>
       <p role="status">${saved ? tr("Saved. Now open Lessons to read what students will see.", "Save ho gaya. Ab Lessons kholkar dekhein ki students kya dekhenge.") : ""}</p>
     </div>`;
@@ -110,6 +116,6 @@ export function CourseTool({ classId }) {
       <h1>${data.course?.title ?? tr("Build your course", "Apna course banayein")}</h1>
       ${data.course && !restart
         ? html`<${MapEditor} client=${client} course=${data.course} summarised=${data.summarised} onSaved=${() => reload(true)} onRestart=${restartNow}/>`
-        : html`<${Propose} client=${client} onDone=${(result) => { setRestart(false); set(result); }}/>`}
+        : html`<${Propose} client=${client} onDone=${(made) => { setRestart(false); set({ course: made, summarised: made.summarised }); }}/>`}
     </div>`;
 }

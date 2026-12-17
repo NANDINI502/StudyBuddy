@@ -60,6 +60,7 @@ export function Progress() {
       ${section(tr("Working on", "Abhi seekh rahe"), data.working_on, (c) => html`<a href=${`#/learn/${c.id}`}>${c.name}</a>`)}
       ${section(tr("Mix-ups you have cleared up", "Galatfehmiyan jo door hui"), data.fixed, (text) => text)}
       ${section(tr("Worth another look", "Ek baar aur dekhne layak"), data.watch, (text) => text)}
+      ${!empty && html`<p class="no-print"><button class="btn quiet" onClick=${() => print()}>${tr("Print this page", "Yeh page print karein")}</button></p>`}
     </div>`;
 }
 
@@ -67,6 +68,7 @@ export function LiveScreen() {
   const { data, error, loading, reload, set } = useLoad(() => api.get("/live"), []);
   const [choice, setChoice] = useState(null);
   const [failed, setFailed] = useState(null);
+  const [busy, setBusy] = useState(false);
   useWhileVisible(() => reload(true), 4000);
   if (loading) return html`<${Loading}/>`;
   if (error) return html`<${ErrorNote} error=${error} retry=${reload}/>`;
@@ -76,10 +78,15 @@ export function LiveScreen() {
       <p><a href="#/map">${tr("Back to the map", "Map par wapas")}</a></p></div>`;
   }
   const send = async () => {
+    if (busy || choice === null) return;
+    setBusy(true);
+    setFailed(null);
     try {
       set(await api.post("/live", { live_id: live.live_id, choice }));
     } catch (e) {
       setFailed(e);
+    } finally {
+      setBusy(false);
     }
   };
   return html`
@@ -91,7 +98,8 @@ export function LiveScreen() {
           <b>${"ABCD"[i]}</b><span>${option}</span>
         </button>`)}
       <div aria-live="polite">
-        ${!live.answered && html`<button class="btn" disabled=${choice === null} onClick=${send}>${tr("Send answer", "Jawab bhejein")}</button>`}
+        ${!live.answered && html`<button class="btn" disabled=${choice === null || busy} aria-busy=${String(busy)} onClick=${send}>
+          ${busy ? tr("Sending", "Bhej rahe hain") : tr("Send answer", "Jawab bhejein")}</button>`}
         ${live.answered && !live.result && html`<p class="note">${tr("Answer sent. Waiting for your teacher.", "Jawab bhej diya. Teacher ka intezaar.")}</p>`}
         ${live.result && html`<div class=${`note ${live.result.correct ? "" : "warn"}`}>
           <h3>${live.result.correct ? tr("That's right", "Sahi jawab") : tr("Not yet", "Abhi nahi")}</h3><p>${live.result.feedback}</p></div>`}

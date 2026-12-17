@@ -16,10 +16,10 @@ const INTERESTS = () => [
 function Result({ state }) {
   const [interest, setInterest] = useState("none");
   const [error, setError] = useState(null);
-  const finish = async () => {
+  const finish = async (path) => {
     try {
       await api.patch("/me", { interest });
-      go("#/map");
+      go(path);
     } catch (e) {
       setError(e);
     }
@@ -27,17 +27,21 @@ function Result({ state }) {
   return html`
     <div class="screen sheet-surface">
       <h1>${tr(`Your starting point: ${levelName(state.level)}`, `Aapka shuruaati point: ${levelName(state.level)}`)}</h1>
-      ${state.total > 0 && html`<p>${tr(`You answered ${state.right} of ${state.total}.`, `${state.total} mein se ${state.right} sahi.`)}
-        ${state.between && tr(" You are close to the next level, and it moves up as you go.", " Aap agle level ke kareeb hain, aage badhte hue yeh upar jaayega.")}</p>`}
-      ${state.level === "new" && html`
-        <div class="field">
-          <label for="interest">${tr("Which examples would you like?", "Kis tarah ke examples chahiye?")}</label>
-          <select id="interest" value=${interest} onChange=${(e) => setInterest(e.target.value)}>
-            ${INTERESTS().map(([value, name]) => html`<option key=${value} value=${value}>${name}</option>`)}
-          </select>
-        </div>`}
+      ${state.total > 0 && html`<p>${tr(`You answered ${state.right} of ${state.total}.`, `${state.total} mein se ${state.right} sahi.`)}</p>`}
+      <p>${state.level === "new"
+        ? tr("We will begin with the first idea and show every step.", "Pehle idea se shuru karenge aur har step dikhayenge.")
+        : tr("We will begin at the first idea your answers suggest is still new to you.", "Us pehle idea se shuru karenge jo aapke jawabon ke hisaab se abhi naya hai.")}</p>
+      <div class="field">
+        <label for="interest">${tr("Which examples would you like?", "Kis tarah ke examples chahiye?")}</label>
+        <select id="interest" value=${interest} onChange=${(e) => setInterest(e.target.value)}>
+          ${INTERESTS().map(([value, name]) => html`<option key=${value} value=${value}>${name}</option>`)}
+        </select>
+      </div>
       <${ErrorNote} error=${error}/>
-      <button class="btn" onClick=${finish}>${tr("See the map", "Map dekhein")}</button>
+      <div class="row">
+        <button class="btn" onClick=${() => finish(`#/learn/${state.start}`)}>${tr("Start here", "Yahin se shuru karein")}</button>
+        <button class="btn quiet" onClick=${() => finish("#/map")}>${tr("I want to start somewhere else", "Kahin aur se shuru karna hai")}</button>
+      </div>
     </div>`;
 }
 

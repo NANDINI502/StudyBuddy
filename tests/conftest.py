@@ -1,4 +1,5 @@
 import json
+import os
 import uuid
 
 import pytest
@@ -11,12 +12,15 @@ from app.course import builtin, numeric
 
 @pytest.fixture
 def database(tmp_path, monkeypatch):
-    url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
+    # Set TEST_DATABASE_URL to a throwaway Postgres to run the same tests there. Its tables are dropped.
+    url = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
     monkeypatch.setenv("DATABASE_URL", url)
     monkeypatch.setenv("CRON_SECRET", "cron-test")
     monkeypatch.setenv("LLM_API_KEY", "")
     config.settings.cache_clear()
     db.engine.cache_clear()
+    if os.environ.get("TEST_DATABASE_URL"):
+        db.metadata.drop_all(db.engine())
     db.migrate()
     yield url
     db.engine().dispose()

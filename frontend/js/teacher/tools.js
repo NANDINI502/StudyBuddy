@@ -219,6 +219,7 @@ function Sheets({ client, concept }) {
       <label style="font-weight:400;margin:0"><input type="checkbox" checked=${keys} onChange=${(e) => setKeys(e.target.checked)}/>
         ${" "}${tr("Include answer keys", "Answer key bhi")}</label>
     </div>
+    <p class="small muted no-print">${data.sheets.map((s) => `${s.symbol} ${levelName(s.level)}`).join(", ")}. ${tr("Only the symbol is printed on a student's sheet.", "Student ki sheet par sirf symbol chhapta hai.")}</p>
     ${data.sheets.map((sheet) => html`
       <article class="worksheet" key=${sheet.level}>
         <h2>${data.concept} ${sheet.symbol}</h2>

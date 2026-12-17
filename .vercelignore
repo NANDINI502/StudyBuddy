@@ -1,0 +1,9 @@
+.env
+.env.*
+*.db
+*.db-*
+.venv/
+tests/
+shots/
+LAYERWISE_PROMPT.md
+scripts/eval_results.json

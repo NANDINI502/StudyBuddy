@@ -7,3 +7,5 @@ __pycache__/
 *.db
 .vercel/
 shots/
+*.db-shm
+*.db-wal

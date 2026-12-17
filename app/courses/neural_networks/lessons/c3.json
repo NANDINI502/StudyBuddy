@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 0,
+    "en": {
+      "q": "You remove the activation between two layers. What can the pair draw now?",
+      "options": ["Only a straight line", "A smoother curve than before", "Twice as many bends"],
+      "reveal": "A straight rule fed into a straight rule is still a straight rule. Two layers act as one."
+    },
+    "hi": {
+      "q": "Do layers ke beech se activation hata diya. Ab yeh jodi kya bana sakti hai?",
+      "options": ["Sirf seedhi line", "Pehle se smooth curve", "Dugne mod"],
+      "reveal": "Seedhe rule ka output seedhe rule mein daalo toh phir bhi seedha rule. Do layers ek jaisi ban jaati hain."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Switch the activation off and see what two layers become.",
+      "notice": {
+        "new": "With the bend switched off, you can never make a corner, however you move the sliders.",
+        "some": "ReLU cuts negatives to 0. Sigmoid squeezes into 0 to 1. Tanh squeezes into -1 to 1.",
+        "strong": "Without φ the composition is v(wx + b) + c, which is affine with slope vw."
+      }
+    },
+    "hi": {
+      "goal": "Activation band karke dekho ki do layers kya ban jaati hain.",
+      "notice": {
+        "new": "Mod band karne ke baad sliders kaise bhi ghumao, kona nahi banta.",
+        "some": "ReLU negative ko 0 kar deta hai. Sigmoid 0 se 1 mein daba deta hai. Tanh -1 se 1 mein.",
+        "strong": "φ ke bina composition v(wx + b) + c hai, jo slope vw wali affine line hai."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "After a neuron adds up its numbers, it passes the result through one more step, called the activation function. It bends the answer.",
+        "The simplest one is called ReLU. If the number is below zero it gives zero. If the number is above zero it leaves it alone.",
+        "Why bother? Without a bend, stacking neurons on neurons only ever makes straight lines. With bends, many neurons together can make any shape."
+      ],
+      "example": {
+        "setup": "Pass three sums through ReLU.",
+        "steps": ["The sum 3 stays 3.", "The sum -2 becomes 0.", "The sum 0 stays 0."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Neuron numbers jodne ke baad result ko ek aur step se guzarta hai, jise activation function kehte hain. Yeh jawab ko modta hai.",
+        "Sabse simple wala ReLU hai. Number zero se kam ho toh zero deta hai. Zero se zyada ho toh jaisa hai waisa rehne deta hai.",
+        "Iski zarurat kyun? Mod ke bina neurons par neurons rakhne se sirf seedhi lines banti hain. Mod ke saath bahut neurons milkar koi bhi shape bana sakte hain."
+      ],
+      "example": {
+        "setup": "Teen sums ko ReLU se guzaro.",
+        "steps": ["Sum 3 ka 3 hi rehta hai.", "Sum -2 ban jaata hai 0.", "Sum 0 ka 0 hi rehta hai."]
+      }
+    }
+  },
+  "some": {
+    "answer": 0,
+    "en": {
+      "cards": [
+        "An activation function is applied to z. ReLU is max(0, z). Sigmoid is 1 / (1 + e^-z). Tanh ranges from -1 to 1.",
+        "Stack two layers with no activation: y = v(w x + b) + c. Multiply out and you get one weight vw and one bias. The second layer added nothing."
+      ],
+      "example": {
+        "setup": "Input 2, weight -1.5, bias 1, then ReLU.",
+        "steps": ["z = -1.5 x 2 + 1 = -2", "ReLU keeps the larger of 0 and z."],
+        "ask": "What comes out of the neuron?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Activation function z par lagta hai. ReLU hai max(0, z). Sigmoid hai 1 / (1 + e^-z). Tanh -1 se 1 tak jaata hai.",
+        "Bina activation do layers: y = v(w x + b) + c. Multiply karne par ek weight vw aur ek bias milta hai. Doosri layer ne kuch nahi joda."
+      ],
+      "example": {
+        "setup": "Input 2, weight -1.5, bias 1, phir ReLU.",
+        "steps": ["z = -1.5 x 2 + 1 = -2", "ReLU 0 aur z mein se bada rakhta hai."],
+        "ask": "Neuron se kya bahar aayega?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "Affine maps are closed under composition, so depth without nonlinearity adds no expressive power, only a factorised parametrisation that can lower the rank.",
+        "Sigmoid's derivative is s(1 - s), at most 0.25, so deep stacks shrink gradients. ReLU passes 1 when active but 0 when not: a unit can die."
+      ],
+      "example": {
+        "setup": "The sigmoid derivative at z = 0.",
+        "steps": ["s = 0.5", "s(1 - s) = 0.25", "Ten such layers scale a gradient by at most 0.25^10."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Affine maps composition ke andar band rehte hain, isliye nonlinearity ke bina depth se expressive power nahi badhti, sirf factorised parameters milte hain jo rank ghata sakte hain.",
+        "Sigmoid ka derivative s(1 - s) hai, zyada se zyada 0.25, isliye deep stack gradients chhote karta hai. ReLU active ho toh 1 pass karta hai, warna 0: unit mar sakti hai."
+      ],
+      "example": {
+        "setup": "z = 0 par sigmoid ka derivative.",
+        "steps": ["s = 0.5", "s(1 - s) = 0.25", "Aisi das layers gradient ko zyada se zyada 0.25^10 se scale karti hain."]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "A required run rate below zero is meaningless, so it shows as zero: a bend, like ReLU. It stops being true here: a network chooses where each bend goes while it trains.",
+      "hi": "Required run rate zero se kam ka koi matlab nahi, toh zero dikhta hai: ReLU jaisa mod. Fark yahan hai: network training mein khud chunta hai ki mod kahan ho."
+    },
+    "music": {
+      "en": "A noise gate passes loud sounds and silences anything below a level. It stops being true here: ReLU's level is zero, and the bias is what moves it.",
+      "hi": "Noise gate tez awaaz ko jaane deta hai aur ek level se neeche sab chup kar deta hai. Fark yahan hai: ReLU ka level zero hai, aur use bias khiskata hai."
+    },
+    "cooking": {
+      "en": "Nothing cooks below a certain heat, then more heat cooks more. It stops being true here: food burns eventually, ReLU keeps rising for ever.",
+      "hi": "Ek temperature se neeche kuch nahi pakta, uske upar zyada aanch zyada pakati hai. Fark yahan hai: khana aakhir mein jal jaata hai, ReLU hamesha badhta rehta hai."
+    },
+    "games": {
+      "en": "A health bar never goes below zero, whatever damage you take. It stops being true here: most health bars also have a top, ReLU has none.",
+      "hi": "Health bar kabhi zero se neeche nahi jaati, chahe kitna bhi damage ho. Fark yahan hai: health bar ki upar bhi limit hoti hai, ReLU ki nahi."
+    }
+  }
+}

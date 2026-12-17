@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 1,
+    "en": {
+      "q": "A network is shown many points marked blue or orange, but no rule. What will it do?",
+      "options": ["Wait until someone types in the rule", "Adjust itself until its answers match the points", "Memorise the list and fail on any new point"],
+      "reveal": "It changes its own numbers, a little at a time, until it matches the examples. Then it can colour points it never saw."
+    },
+    "hi": {
+      "q": "Network ko bahut saare blue ya orange points dikhaye, par koi rule nahi. Woh kya karega?",
+      "options": ["Rule type hone ka wait karega", "Khud ko adjust karega jab tak jawab points se match na hon", "List ratt lega aur naye point par fail hoga"],
+      "reveal": "Woh apne numbers thoda thoda badalta hai jab tak examples se match na ho jaaye. Phir naye points ko bhi colour de sakta hai."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Write a rule that sorts the points, then let the network learn one.",
+      "notice": {
+        "new": "The network was never told your rule. It found one by looking at the points.",
+        "some": "The accuracy climbs as the weights change. Nothing else changes.",
+        "strong": "The learned boundary is a line: the set where w1 x + w2 y + b is zero."
+      }
+    },
+    "hi": {
+      "goal": "Points ko alag karne ka rule banao, phir network ko seekhne do.",
+      "notice": {
+        "new": "Network ko aapka rule kabhi nahi bataya gaya. Usne points dekhkar khud dhoondha.",
+        "some": "Weights badalte hain aur accuracy badhti hai. Aur kuch nahi badalta.",
+        "strong": "Seekhi hui boundary ek line hai: jahan w1 x + w2 y + b zero hota hai."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "In a normal program, a person writes the rule. For example: if the fare is above 500, show a warning. The computer only follows it.",
+        "A neural network works the other way round. You give it examples with the right answers. It finds a rule that fits them.",
+        "Inside it are numbers that can be turned up or down, like knobs. Turning them is how it learns. Nobody turns them by hand, and it does not keep a list of the examples."
+      ],
+      "example": {
+        "setup": "You want to sort fruit into ripe and not ripe.",
+        "steps": ["Collect 500 fruit photos, each already marked ripe or not ripe.", "The network guesses on a photo and is often wrong at first.", "After each wrong guess its knobs shift a little.", "After many photos it sorts a fruit it has never seen."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Normal program mein rule insaan likhta hai. Jaise: fare 500 se zyada ho toh warning dikhao. Computer bas use follow karta hai.",
+        "Neural network ulta kaam karta hai. Aap use sahi jawab wale examples dete hain. Woh khud aisa rule dhoondhta hai jo un par fit ho.",
+        "Iske andar numbers hote hain jinhe knobs ki tarah ghumaya ja sakta hai. Unhe ghumana hi seekhna hai. Koi unhe haath se nahi ghumata, aur woh examples ki list bhi nahi rakhta."
+      ],
+      "example": {
+        "setup": "Aapko phal ko pake aur kachche mein baantna hai.",
+        "steps": ["500 phalon ki photos lo, har ek par pehle se likha ho pakka ya kachcha.", "Network ek photo par andaaza lagata hai aur shuru mein aksar galat hota hai.", "Har galat andaaze ke baad uske knobs thoda khisakte hain.", "Bahut photos ke baad woh aisa phal bhi pehchan leta hai jo kabhi nahi dekha."]
+      }
+    }
+  },
+  "some": {
+    "answer": 110,
+    "en": {
+      "cards": [
+        "A network is a function with adjustable numbers called parameters. Training picks values for them so that outputs match labelled examples.",
+        "The result is a rule that generalises: it gives answers for inputs that were not in the training set. The examples themselves are not stored."
+      ],
+      "example": {
+        "setup": "From past rides a model learned: fare is 15 per km plus 20 to start.",
+        "steps": ["The two numbers 15 and 20 were not typed in. Training found them.", "For 2 km it predicts 50.", "6 km is a distance it never saw."],
+        "ask": "What fare does it predict for 6 km?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Network ek function hai jismein badalne wale numbers hote hain, jinhe parameters kehte hain. Training unki aisi values chunti hai ki outputs labelled examples se match karein.",
+        "Result ek aisa rule hai jo generalise karta hai: jo inputs training set mein nahi the unka bhi jawab deta hai. Examples khud store nahi hote."
+      ],
+      "example": {
+        "setup": "Purani rides se model ne seekha: 20 shuru ka, phir 15 per km.",
+        "steps": ["15 aur 20 kisi ne type nahi kiye. Training ne dhoondhe.", "2 km ke liye woh 50 predict karta hai.", "6 km usne kabhi nahi dekha."],
+        "ask": "6 km ke liye kitna fare predict hoga?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "Training searches a family of functions f(x; θ) for parameters θ that make a loss on labelled examples small. The architecture fixes the family; the data picks the member.",
+        "Edge case: many different θ can fit the same examples. They agree on the training set and may disagree elsewhere, so fitting is not proof of learning."
+      ],
+      "example": {
+        "setup": "Two points, (1, 3) and (2, 5), and the family y = w x + b.",
+        "steps": ["From the first point: w + b = 3.", "From the second: 2w + b = 5.", "So w = 2 and b = 1, found from data."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Training functions ki ek family f(x; θ) mein aise parameters θ dhoondhti hai jinse labelled examples par loss chhota ho. Architecture family tay karta hai, data member chunta hai.",
+        "Edge case: kai alag θ same examples par fit ho sakte hain. Training set par sahmat, bahar asahmat. Isliye fit hona seekhne ka saboot nahi."
+      ],
+      "example": {
+        "setup": "Do points, (1, 3) aur (2, 5), aur family y = w x + b.",
+        "steps": ["Pehle point se: w + b = 3.", "Doosre se: 2w + b = 5.", "Toh w = 2 aur b = 1, data se mile."]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "A batter is not given a formula for timing. They face many balls and adjust. It stops being true here: a batter understands the game, a network only adjusts numbers.",
+      "hi": "Batter ko timing ka formula nahi diya jaata. Woh bahut balls khelkar adjust karta hai. Fark yahan hai: batter game samajhta hai, network sirf numbers badalta hai."
+    },
+    "music": {
+      "en": "You learn to tune a guitar by hearing many notes and turning pegs until they sound right. It stops being true here: a network has thousands of pegs and no ear, only a score.",
+      "hi": "Guitar tune karna aap sur sun-kar aur pegs ghumakar seekhte hain. Fark yahan hai: network ke paas hazaaron pegs hain aur kaan nahi, sirf ek score."
+    },
+    "cooking": {
+      "en": "A cook adjusts salt after tasting, dish after dish, until it comes out right. It stops being true here: a cook knows what salt is, a network does not know what its numbers mean.",
+      "hi": "Cook har dish chakhkar namak adjust karta hai jab tak sahi na ho. Fark yahan hai: cook jaanta hai namak kya hai, network ko apne numbers ka matlab nahi pata."
+    },
+    "games": {
+      "en": "You learn a new level by trying, failing and changing what you do. It stops being true here: you can guess a trick at once, a network improves only in small steps.",
+      "hi": "Naya level aap try karke, haarkar aur tareeka badalkar seekhte hain. Fark yahan hai: aap trick ek baar mein soch sakte hain, network sirf chhote steps mein sudharta hai."
+    }
+  }
+}

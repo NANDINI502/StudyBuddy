@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 1,
+    "en": {
+      "q": "A network sends one input through to get an output. Do its weights change while it does this?",
+      "options": ["Yes, a little at every layer", "No, they stay as they are", "Only the last layer's weights change"],
+      "reveal": "The forward pass only calculates. Learning happens afterwards, once we know how wrong the output was."
+    },
+    "hi": {
+      "q": "Network ek input ko aage bhejkar output nikalta hai. Kya is dauran weights badalte hain?",
+      "options": ["Haan, har layer par thoda", "Nahi, waise hi rehte hain", "Sirf aakhri layer ke badalte hain"],
+      "reveal": "Forward pass sirf calculate karta hai. Seekhna baad mein hota hai, jab pata chale output kitna galat tha."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Step the signal through, and make the output 2 by changing an input.",
+      "notice": {
+        "new": "Each layer only uses the numbers from the layer just before it.",
+        "some": "The same neuron rule repeats. Only the weights differ.",
+        "strong": "Each layer is φ(Wx + b). A hidden unit at zero passes no information on."
+      }
+    },
+    "hi": {
+      "goal": "Signal ko step by step chalao, aur input badalkar output 2 banao.",
+      "notice": {
+        "new": "Har layer sirf apne se theek pehle wali layer ke numbers use karti hai.",
+        "some": "Wahi neuron rule baar baar chalta hai. Sirf weights alag hain.",
+        "strong": "Har layer φ(Wx + b) hai. Zero wali hidden unit aage koi information nahi bhejti."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "Neurons are placed in groups called layers. The first group is your inputs. The last gives the answer. The ones in between are called hidden layers.",
+        "Numbers move one way, from left to right. Each neuron does its weighted sum, adds its bias, applies the bend, and passes the result on.",
+        "This trip from input to answer is called the forward pass. Nothing is learned during it. The network is only working things out."
+      ],
+      "example": {
+        "setup": "Inputs 2 and 1. Two hidden neurons with ReLU, then one output.",
+        "steps": ["The first hidden neuron adds the inputs: 2 and 1 make 3.", "The second takes the first input away from the second: 1 less 2 is -1, so ReLU gives 0.", "The output takes twice the first and once the second: 6 and 0 make 6."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Neurons groups mein rakhe jaate hain jinhe layers kehte hain. Pehla group aapke inputs hain. Aakhri jawab deta hai. Beech wali hidden layers kehlati hain.",
+        "Numbers ek hi taraf chalte hain, left se right. Har neuron weighted sum karta hai, bias jodta hai, mod lagata hai aur result aage deta hai.",
+        "Input se jawab tak ke is safar ko forward pass kehte hain. Is dauran kuch seekha nahi jaata. Network bas hisaab kar raha hota hai."
+      ],
+      "example": {
+        "setup": "Inputs 2 aur 1. ReLU wale do hidden neurons, phir ek output.",
+        "steps": ["Pehla hidden neuron inputs jodta hai: 2 aur 1 milkar 3.", "Doosra, doosre input se pehla ghatata hai: 1 mein se 2 gaya toh -1, ReLU deta hai 0.", "Output pehle ka dugna aur doosre ka ek guna leta hai: 6 aur 0 milkar 6."]
+      }
+    }
+  },
+  "some": {
+    "answer": 3.5,
+    "en": {
+      "cards": [
+        "Layers feed forward: inputs, hidden layers, output. Each neuron applies an activation to its weighted sum plus bias.",
+        "To trace a forward pass, finish one whole layer before starting the next. Weights are read, never changed."
+      ],
+      "example": {
+        "setup": "x = (1, 3). h1 = ReLU(x1 - x2), h2 = ReLU(0.5 x1 + x2). y = 2 h1 + h2.",
+        "steps": ["h1 = ReLU(1 - 3) = 0", "h2 = ReLU(0.5 + 3) = 3.5", "y combines the two hidden values."],
+        "ask": "Finish it: what is y?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Layers aage feed karti hain: inputs, hidden layers, output. Har neuron apne weighted sum plus bias par activation lagata hai.",
+        "Forward pass trace karne ke liye pehle ek poori layer khatam karein, phir agli. Weights sirf padhe jaate hain, badalte nahi."
+      ],
+      "example": {
+        "setup": "x = (1, 3). h1 = ReLU(x1 - x2), h2 = ReLU(0.5 x1 + x2). y = 2 h1 + h2.",
+        "steps": ["h1 = ReLU(1 - 3) = 0", "h2 = ReLU(0.5 + 3) = 3.5", "y dono hidden values ko jodta hai."],
+        "ask": "Ise poora karein: y kitna hai?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "A layer is h = φ(Wx + b), with W of size outputs by inputs. The network is the composition of these maps.",
+        "Cost is one multiply and add per weight. A dense net of sizes 100, 50, 10 has 5,000 + 500 weights and 60 biases."
+      ],
+      "example": {
+        "setup": "Count the parameters of a 2-3-1 network.",
+        "steps": ["First layer: 6 weights and 3 biases.", "Second layer: 3 weights and 1 bias.", "Total 13 parameters."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Layer hai h = φ(Wx + b), jahan W ka size outputs by inputs hai. Network in maps ka composition hai.",
+        "Cost har weight par ek multiply aur add hai. 100, 50, 10 wale dense net mein 5,000 + 500 weights aur 60 biases hain."
+      ],
+      "example": {
+        "setup": "2-3-1 network ke parameters ginein.",
+        "steps": ["Pehli layer: 6 weights aur 3 biases.", "Doosri layer: 3 weights aur 1 bias.", "Total 13 parameters."]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "A decision goes from fielder to keeper to umpire, each passing on what they saw. It stops being true here: every neuron gets every number from the layer before, not just one.",
+      "hi": "Ball fielder se keeper tak aur phir umpire tak faisla pahunchta hai, har koi aage batata hai. Fark yahan hai: har neuron ko pichhli layer ka har number milta hai, sirf ek nahi."
+    },
+    "music": {
+      "en": "Sound goes through pedals in a chain, each changing what it receives. It stops being true here: a layer has many neurons working side by side on the same inputs.",
+      "hi": "Sound pedals ki chain se guzarti hai, har pedal use badalta hai. Fark yahan hai: ek layer mein kai neurons same inputs par saath kaam karte hain."
+    },
+    "cooking": {
+      "en": "A kitchen line preps, then cooks, then plates, each stage using the last one's work. It stops being true here: nothing in the forward pass tastes the food and changes the recipe.",
+      "hi": "Kitchen line mein pehle kaat-peet, phir pakana, phir plating, har stage pichhle ka kaam use karta hai. Fark yahan hai: forward pass mein koi chakhkar recipe nahi badalta."
+    },
+    "games": {
+      "en": "A crafting chain turns raw items into parts, then parts into a tool. It stops being true here: items are used up, a neuron's number can feed many neurons at once.",
+      "hi": "Crafting chain raw items se parts aur parts se tool banati hai. Fark yahan hai: items kharch ho jaate hain, neuron ka number ek saath kai neurons ko ja sakta hai."
+    }
+  }
+}

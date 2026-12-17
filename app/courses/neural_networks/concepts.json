@@ -1,0 +1,90 @@
+[
+  {
+    "id": "c1",
+    "needs": [],
+    "x": 80,
+    "y": 220,
+    "name": { "en": "What a network does", "hi": "Network karta kya hai" },
+    "goal": {
+      "en": "Say that a network learns a rule from examples instead of being given one.",
+      "hi": "Bata sakein ki network rule examples se seekhta hai, use rule diya nahi jaata."
+    }
+  },
+  {
+    "id": "c2",
+    "needs": ["c1"],
+    "x": 220,
+    "y": 220,
+    "name": { "en": "The neuron", "hi": "Neuron" },
+    "goal": {
+      "en": "Work out a weighted sum plus bias.",
+      "hi": "Weighted sum plus bias nikaal sakein."
+    }
+  },
+  {
+    "id": "c3",
+    "needs": ["c2"],
+    "x": 360,
+    "y": 110,
+    "name": { "en": "Activation functions", "hi": "Activation functions" },
+    "goal": {
+      "en": "Explain why layers without activation functions act like one layer.",
+      "hi": "Samjha sakein ki activation ke bina kai layers ek hi layer jaisi kyun hoti hain."
+    }
+  },
+  {
+    "id": "c4",
+    "needs": ["c2", "c3"],
+    "x": 500,
+    "y": 220,
+    "name": { "en": "Layers and the forward pass", "hi": "Layers aur forward pass" },
+    "goal": {
+      "en": "Trace numbers through a small network.",
+      "hi": "Ek chhote network mein numbers ko aage tak trace kar sakein."
+    }
+  },
+  {
+    "id": "c5",
+    "needs": ["c4"],
+    "x": 640,
+    "y": 220,
+    "name": { "en": "Loss", "hi": "Loss" },
+    "goal": {
+      "en": "Compare two predictions using a loss.",
+      "hi": "Loss se do predictions compare kar sakein."
+    }
+  },
+  {
+    "id": "c6",
+    "needs": ["c5"],
+    "x": 780,
+    "y": 310,
+    "name": { "en": "Gradient descent", "hi": "Gradient descent" },
+    "goal": {
+      "en": "Predict what a learning rate that is too small or too large does.",
+      "hi": "Predict kar sakein ki bahut chhota ya bahut bada learning rate kya karta hai."
+    }
+  },
+  {
+    "id": "c7",
+    "needs": ["c4", "c6"],
+    "x": 920,
+    "y": 220,
+    "name": { "en": "Backpropagation", "hi": "Backpropagation" },
+    "goal": {
+      "en": "Explain how each weight gets its share of the error.",
+      "hi": "Samjha sakein ki har weight ko error ka apna hissa kaise milta hai."
+    }
+  },
+  {
+    "id": "c8",
+    "needs": ["c5"],
+    "x": 780,
+    "y": 100,
+    "name": { "en": "Overfitting and testing", "hi": "Overfitting aur testing" },
+    "goal": {
+      "en": "Tell from train and test results whether a model generalises.",
+      "hi": "Train aur test results dekhkar bata sakein ki model generalise karta hai ya nahi."
+    }
+  }
+]

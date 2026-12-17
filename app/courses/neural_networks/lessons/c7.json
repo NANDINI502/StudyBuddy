@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 1,
+    "en": {
+      "q": "The output is too high. Should every weight be corrected by the same amount?",
+      "options": ["Yes, to keep it fair", "No, by how much each one affected the error", "Only the last weight should change"],
+      "reveal": "Each weight gets its own gradient. A weight that pushed the error more is corrected more."
+    },
+    "hi": {
+      "q": "Output zyada aaya. Kya har weight ko barabar theek karna chahiye?",
+      "options": ["Haan, taaki fair rahe", "Nahi, jisne error par jitna asar dala utna", "Sirf aakhri weight badlein"],
+      "reveal": "Har weight ka apna gradient hota hai. Jisne error ko zyada dhakela, woh zyada theek hota hai."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Send the blame back, take one step, and watch the output move towards the target.",
+      "notice": {
+        "new": "Blue numbers go forward. Orange blame comes back. Then the weights move.",
+        "some": "Each gradient multiplies the changes along the path from that weight to the loss.",
+        "strong": "The backward pass reuses each upstream derivative, so all gradients cost about one extra pass."
+      }
+    },
+    "hi": {
+      "goal": "Blame peeche bhejo, ek step lo, aur output ko target ke kareeb aate dekho.",
+      "notice": {
+        "new": "Neele numbers aage jaate hain. Orange blame wapas aata hai. Phir weights hilte hain.",
+        "some": "Har gradient us weight se loss tak ke raaste ke badlaavon ka product hai.",
+        "strong": "Backward pass har upstream derivative dobara use karta hai, toh saare gradients ek extra pass jitne mehenge hain."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "The network made a mistake. Many weights helped make it. Which ones should change, and by how much?",
+        "Backpropagation starts at the mistake and works backwards, layer by layer. It asks each weight: if you moved a little, how much would the mistake change? That answer is the weight's share of the blame.",
+        "It does not send your data backwards, and it does not change anything itself. Gradient descent takes these shares and moves each weight."
+      ],
+      "example": {
+        "setup": "The output was 3 but should be 1.",
+        "steps": ["The output is too high by 2.", "A weight fed by a large number gets a large share of the blame.", "A weight fed by zero gets none, because moving it changes nothing."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Network ne galti ki. Kai weights ka usmein haath tha. Kaunsa badle, aur kitna?",
+        "Backpropagation galti se shuru hokar peeche chalta hai, layer by layer. Har weight se poochta hai: tum thoda hilo toh galti kitni badlegi? Wahi jawab us weight ka blame ka hissa hai.",
+        "Yeh aapka data peeche nahi bhejta, aur khud kuch badalta bhi nahi. Gradient descent in hisson ko lekar har weight ko khiskata hai."
+      ],
+      "example": {
+        "setup": "Output 3 aaya, hona chahiye tha 1.",
+        "steps": ["Output 2 zyada hai.", "Jis weight mein bada number ja raha tha use bada blame milta hai.", "Jis mein zero ja raha tha use kuch nahi, kyunki use hilane se kuch nahi badalta."]
+      }
+    }
+  },
+  "some": {
+    "answer": 3,
+    "en": {
+      "cards": [
+        "Backpropagation is the chain rule applied from the loss backwards. It computes the gradient of the loss for every weight.",
+        "A weight's gradient is the blame arriving at its output times the value going into it. Gradient descent then updates the weights."
+      ],
+      "example": {
+        "setup": "x = 2, w1 = 0.5, w2 = 1.5, ReLU, target 1. So h = 1, y = 1.5, loss 0.25.",
+        "steps": ["Blame at y: 2 x (1.5 - 1) = 1", "Gradient for w2: 1 x h = 1", "Blame reaching h is 1 x w2. Then multiply by x."],
+        "ask": "Finish it: what is the gradient for w1?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Backpropagation loss se peeche ki taraf chain rule lagana hai. Yeh har weight ke liye loss ka gradient nikalta hai.",
+        "Weight ka gradient uske output par pahuncha blame guna uske andar jaane wali value hai. Phir gradient descent weights update karta hai."
+      ],
+      "example": {
+        "setup": "x = 2, w1 = 0.5, w2 = 1.5, ReLU, target 1. Toh h = 1, y = 1.5, loss 0.25.",
+        "steps": ["y par blame: 2 x (1.5 - 1) = 1", "w2 ka gradient: 1 x h = 1", "h tak blame 1 x w2 pahunchta hai. Phir x se multiply karo."],
+        "ask": "Ise poora karein: w1 ka gradient kitna hai?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "With h = φ(z) and z = Wa + b, δ = ∂L/∂z satisfies δ_l = (W_{l+1}^T δ_{l+1}) ⊙ φ'(z_l), and ∂L/∂W_l = δ_l a_{l-1}^T.",
+        "A zero activation or a dead ReLU gives a zero gradient. Repeated factors below or above 1 make gradients vanish or explode."
+      ],
+      "example": {
+        "setup": "The same tiny network with w2 = -1.5, so y = -1.5.",
+        "steps": ["δ at y is 2 x (-1.5 - 1) = -5.", "Gradient for w2: -5 x 1 = -5", "Gradient for w1: -5 x -1.5 x 2 = 15"]
+      }
+    },
+    "hi": {
+      "cards": [
+        "h = φ(z) aur z = Wa + b ke saath δ = ∂L/∂z aise chalta hai: δ_l = (W_{l+1}^T δ_{l+1}) ⊙ φ'(z_l), aur ∂L/∂W_l = δ_l a_{l-1}^T.",
+        "Zero activation ya dead ReLU se gradient zero. 1 se chhote ya bade factors baar baar lagne se gradients gayab ya phat jaate hain."
+      ],
+      "example": {
+        "setup": "Wahi chhota network, w2 = -1.5 ke saath, toh y = -1.5.",
+        "steps": ["y par δ hai 2 x (-1.5 - 1) = -5.", "w2 ka gradient: -5 x 1 = -5", "w1 ka gradient: -5 x -1.5 x 2 = 15"]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "After a lost match, the review traces back: the last over, then who set the field. It stops being true here: blame is computed exactly by arithmetic, not argued about.",
+      "hi": "Haare hue match ka review peeche se hota hai: aakhri over, phir field kisne lagayi. Fark yahan hai: blame arithmetic se exact nikalta hai, behas se nahi."
+    },
+    "music": {
+      "en": "A band hears a bad chord and works back to see who was off and by how much. It stops being true here: every weight gets a number, even ones that helped make it better.",
+      "hi": "Band ko kharab chord sunai di toh peeche dekhte hain ki kaun kitna off tha. Fark yahan hai: har weight ko number milta hai, unko bhi jinhone madad ki."
+    },
+    "cooking": {
+      "en": "A dish is too salty, so you trace which step added how much. It stops being true here: you cannot unsalt food, a network can turn any weight either way.",
+      "hi": "Dish namkeen ho gayi toh dekhte hain kis step mein kitna namak gaya. Fark yahan hai: khane se namak nikal nahi sakta, network koi bhi weight kisi bhi taraf ghuma sakta hai."
+    },
+    "games": {
+      "en": "After a lost round you rewind the replay to find which moves mattered. It stops being true here: nothing is replayed, only the effect of each weight is passed back.",
+      "hi": "Round haarne ke baad replay peeche karke dekhte ho kaunsi moves ka asar tha. Fark yahan hai: kuch replay nahi hota, sirf har weight ka asar peeche bheja jaata hai."
+    }
+  }
+}

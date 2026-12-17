@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 2,
+    "en": {
+      "q": "The ball starts at 2 and the lowest point is at 5. With a very large learning rate, what happens?",
+      "options": ["It reaches 5 sooner", "It stops just short of 5", "It jumps past 5 and can get further away"],
+      "reveal": "Each jump overshoots by more than the last one missed. The ball climbs higher on each side."
+    },
+    "hi": {
+      "q": "Ball 2 se shuru hoti hai aur lowest point 5 par hai. Bahut bade learning rate se kya hoga?",
+      "options": ["Jaldi 5 par pahunchegi", "5 se thoda pehle ruk jayegi", "5 ke paar koodegi aur door ja sakti hai"],
+      "reveal": "Har chhalaang pichhli chook se zyada aage nikal jaati hai. Ball dono taraf upar chadhti jaati hai."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Get the ball within 0.1 of the bottom, then find a rate that makes it fly away.",
+      "notice": {
+        "new": "Small rates creep. Large rates jump across. Very large rates get worse with every jump.",
+        "some": "The step is the rate times the slope, so steps shrink by themselves near the bottom.",
+        "strong": "Here the distance to 5 is multiplied by (1 - 2 x rate) each step."
+      }
+    },
+    "hi": {
+      "goal": "Ball ko bottom se 0.1 ke andar lao, phir aisa rate dhoondho jisse woh door bhaag jaaye.",
+      "notice": {
+        "new": "Chhote rate rengte hain. Bade rate paar kood jaate hain. Bahut bade rate har chhalaang mein bigadte hain.",
+        "some": "Step rate guna slope hota hai, isliye bottom ke paas steps apne aap chhote hote hain.",
+        "strong": "Yahan 5 se doori har step mein (1 - 2 x rate) se multiply hoti hai."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "Picture the loss as a valley. Where you stand depends on a weight. The bottom is the weight with the smallest loss.",
+        "Gradient descent feels which way the ground slopes, then steps downhill. The slope is called the gradient. It points uphill, so we go the opposite way. Then we repeat.",
+        "The learning rate sets the step size. Too small, and it takes for ever. Too large, and you leap over the bottom, and may land higher than before."
+      ],
+      "example": {
+        "setup": "You stand at 2. The bottom is at 5.",
+        "steps": ["A small step moves you to 2.6.", "The next moves you to 3.08. The ground is flatter, so the step is shorter.", "Many steps bring you close to 5."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Loss ko ek valley samjho. Aap kahan khade ho yeh ek weight par depend karta hai. Bottom woh weight hai jiska loss sabse chhota hai.",
+        "Gradient descent mehsoos karta hai ki zameen kis taraf dhalwaan hai, phir neeche kadam leta hai. Dhalaan ko gradient kehte hain. Woh upar ki taraf point karta hai, toh hum ulti taraf chalte hain. Phir dohrate hain.",
+        "Learning rate kadam ka size tay karta hai. Bahut chhota ho toh bahut time lagta hai. Bahut bada ho toh bottom ke paar kood jaoge, aur pehle se upar bhi utar sakte ho."
+      ],
+      "example": {
+        "setup": "Aap 2 par khade ho. Bottom 5 par hai.",
+        "steps": ["Ek chhota kadam aapko 2.6 par le jaata hai.", "Agla 3.08 par. Zameen flat hai, isliye kadam chhota hai.", "Bahut kadmon ke baad aap 5 ke paas pahunchte hain."]
+      }
+    }
+  },
+  "some": {
+    "answer": 3.08,
+    "en": {
+      "cards": [
+        "Gradient descent updates a weight by w = w - rate x gradient. The minus sign is there because the gradient points uphill.",
+        "Too small a learning rate wastes steps. Too large a rate overshoots: the loss can oscillate or grow. One step rarely reaches the minimum."
+      ],
+      "example": {
+        "setup": "Loss (w - 5)^2, gradient 2(w - 5), start w = 2, rate 0.1.",
+        "steps": ["Gradient at 2 is -6, so w = 2.6.", "Gradient at 2.6 is -4.8.", "Now apply the update rule once more."],
+        "ask": "Finish it: what is w after the second step?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Gradient descent weight ko aise update karta hai: w = w - rate x gradient. Minus sign isliye kyunki gradient upar point karta hai.",
+        "Bahut chhota learning rate steps barbaad karta hai. Bahut bada rate overshoot karta hai: loss idhar udhar jhool sakta hai ya badh sakta hai. Ek step mein minimum shayad hi milta hai."
+      ],
+      "example": {
+        "setup": "Loss (w - 5)^2, gradient 2(w - 5), shuru w = 2, rate 0.1.",
+        "steps": ["2 par gradient -6 hai, toh w = 2.6.", "2.6 par gradient -4.8 hai.", "Ab update rule ek baar aur lagao."],
+        "ask": "Ise poora karein: doosre step ke baad w kitna hai?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "w ← w - η ∇L(w). For L = (w - 5)^2 the error obeys e ← (1 - 2η)e: monotone for η < 0.5, oscillating for 0.5 < η < 1, divergent for η > 1.",
+        "In many dimensions the limit is η < 2 / λmax, so the sharpest direction caps the rate while the flattest decides how slow you are."
+      ],
+      "example": {
+        "setup": "L = (w - 5)^2, start 2, η = 0.75.",
+        "steps": ["The factor is 1 - 1.5 = -0.5.", "The error goes -3, 1.5, -0.75.", "So w goes 2, 6.5, 4.25: it converges while oscillating."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "w ← w - η ∇L(w). L = (w - 5)^2 ke liye error e ← (1 - 2η)e: η < 0.5 par seedha ghat-ta hai, 0.5 < η < 1 par jhoolta hai, η > 1 par bhaagta hai.",
+        "Kai dimensions mein limit η < 2 / λmax hai, toh sabse tez mod wali direction rate ki chhat hai aur sabse flat wali tay karti hai ki aap kitne dheeme ho."
+      ],
+      "example": {
+        "setup": "L = (w - 5)^2, shuru 2, η = 0.75.",
+        "steps": ["Factor 1 - 1.5 = -0.5 hai.", "Error -3, 1.5, -0.75 chalta hai.", "Toh w 2, 6.5, 4.25 jaata hai: jhoolte hue converge karta hai."]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "A bowler corrects length a little after each ball. Correct too much and it goes from short to full toss. It stops being true here: gradient descent measures the exact slope, a bowler judges by feel.",
+      "hi": "Bowler har ball ke baad length thodi theek karta hai. Zyada theek kare toh short se full toss. Fark yahan hai: gradient descent exact slope naapta hai, bowler andaaze se chalta hai."
+    },
+    "music": {
+      "en": "Tuning a string: big turns of the peg skip past the note, tiny ones take ages. It stops being true here: a network tunes thousands of pegs at once, each with its own slope.",
+      "hi": "String tune karte waqt peg bada ghumao toh sur paar, bahut chhota ghumao toh der. Fark yahan hai: network hazaaron pegs ek saath tune karta hai, har ek ka apna slope."
+    },
+    "cooking": {
+      "en": "Adjusting a flame: tiny turns take long, wild turns swing between raw and burnt. It stops being true here: a flame takes time to respond, the loss changes at once.",
+      "hi": "Gas ki aanch: zara zara ghumao toh der, zor se ghumao toh kabhi kachcha kabhi jala. Fark yahan hai: aanch dheere asar karti hai, loss turant badalta hai."
+    },
+    "games": {
+      "en": "Aiming with high mouse sensitivity makes you swing past the target again and again. It stops being true here: you slow down on purpose, plain gradient descent keeps the same rate.",
+      "hi": "Zyada mouse sensitivity se nishana baar baar paar nikal jaata hai. Fark yahan hai: aap jaan bujhkar dheeme hote ho, simple gradient descent same rate rakhta hai."
+    }
+  }
+}

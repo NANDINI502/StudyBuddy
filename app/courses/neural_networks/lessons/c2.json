@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 2,
+    "en": {
+      "q": "One input is negative. You make its weight larger. What happens to the neuron's sum?",
+      "options": ["It goes up", "It stays the same", "It goes down"],
+      "reveal": "A positive weight times a negative input is negative. A larger weight makes it more negative, so the sum goes down."
+    },
+    "hi": {
+      "q": "Ek input negative hai. Aap uska weight bada karte hain. Neuron ke sum ka kya hoga?",
+      "options": ["Badhega", "Same rahega", "Ghatega"],
+      "reveal": "Positive weight ko negative input se multiply karne par negative aata hai. Bada weight use aur negative karta hai, isliye sum ghat-ta hai."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Make this neuron output 1.",
+      "notice": {
+        "new": "Thick lines count a lot. Blue pushes the answer up, orange pushes it down.",
+        "some": "Each input is multiplied by its own weight before anything is added. The bias is added once.",
+        "strong": "The output is linear in every weight, with slope equal to that weight's input."
+      }
+    },
+    "hi": {
+      "goal": "Is neuron ka output 1 banao.",
+      "notice": {
+        "new": "Moti line zyada ginti hai. Blue jawab ko upar le jaata hai, orange neeche.",
+        "some": "Har input pehle apne weight se multiply hota hai, phir sab judte hain. Bias ek hi baar judta hai.",
+        "strong": "Output har weight mein linear hai, aur slope us weight ka input hai."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "A neuron takes a few numbers in and gives one number out. The numbers coming in are called inputs.",
+        "Each input has a weight, which says how much that input counts. You multiply each input by its weight and add the results. This is the weighted sum.",
+        "Then you add one more number called the bias. It has no input. It just moves the answer up or down. In a neuron, bias has nothing to do with being unfair."
+      ],
+      "example": {
+        "setup": "Inputs 2 and 1. Weights 0.5 and 3. Bias 1.",
+        "steps": ["Weigh the first input: 2 times 0.5 gives 1.", "Weigh the second input: 1 times 3 gives 3.", "Add them: 1 and 3 make 4.", "Add the bias: 4 and 1 make 5."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Neuron kuch numbers andar leta hai aur ek number bahar deta hai. Andar aane wale numbers ko inputs kehte hain.",
+        "Har input ka ek weight hota hai, jo batata hai ki woh input kitna gina jaaye. Har input ko uske weight se multiply karke jodte hain. Ise weighted sum kehte hain.",
+        "Phir ek aur number jodte hain jise bias kehte hain. Iska koi input nahi. Yeh bas jawab ko upar ya neeche khiskata hai. Neuron mein bias ka nainsaafi se koi lena dena nahi."
+      ],
+      "example": {
+        "setup": "Inputs 2 aur 1. Weights 0.5 aur 3. Bias 1.",
+        "steps": ["Pehla input weigh karo: 2 guna 0.5 yaani 1.", "Doosra input weigh karo: 1 guna 3 yaani 3.", "Dono jodo: 1 aur 3 milkar 4.", "Bias jodo: 4 aur 1 milkar 5."]
+      }
+    }
+  },
+  "some": {
+    "answer": 0.2,
+    "en": {
+      "cards": [
+        "A neuron computes a weighted sum of its inputs and adds a bias. Weights set how strongly each input pushes, and in which direction.",
+        "With two inputs: z = w1 x1 + w2 x2 + b. A negative weight, or a negative input, pulls z down. Making a weight larger only raises z when its input is positive."
+      ],
+      "example": {
+        "setup": "Inputs 0.5 and -1. Weights 0.6 and 0.2. Bias 0.1.",
+        "steps": ["0.6 x 0.5 = 0.3", "0.2 x -1 = -0.2", "z is the two products plus the bias."],
+        "ask": "Finish it: what is z?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Neuron apne inputs ka weighted sum nikalta hai aur bias jodta hai. Weights tay karte hain ki har input kitna zor lagata hai aur kis taraf.",
+        "Do inputs ke saath: z = w1 x1 + w2 x2 + b. Negative weight ya negative input z ko neeche khinchta hai. Weight bada karne se z tabhi badhta hai jab input positive ho."
+      ],
+      "example": {
+        "setup": "Inputs 0.5 aur -1. Weights 0.6 aur 0.2. Bias 0.1.",
+        "steps": ["0.6 x 0.5 = 0.3", "0.2 x -1 = -0.2", "z dono products aur bias ka jod hai."],
+        "ask": "Ise poora karein: z kitna hai?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "z = w · x + b. Its gradient with respect to w is x, and with respect to b is 1. That is all backpropagation needs from this step.",
+        "z = 0 is a hyperplane with normal w. Scaling w and b together leaves the plane unchanged but makes z steeper across it."
+      ],
+      "example": {
+        "setup": "w = (3, 4), b = -5.",
+        "steps": ["The boundary is 3 x1 + 4 x2 = 5.", "The length of w is 5.", "So the plane sits 5 / 5 = 1 unit from the origin."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "z = w · x + b. w ke respect mein gradient x hai aur b ke respect mein 1. Backpropagation ko is step se bas yahi chahiye.",
+        "z = 0 ek hyperplane hai jiska normal w hai. w aur b ko saath scale karne se plane wahi rehta hai, par z us ke paar tezi se badalta hai."
+      ],
+      "example": {
+        "setup": "w = (3, 4), b = -5.",
+        "steps": ["Boundary hai 3 x1 + 4 x2 = 5.", "w ki length 5 hai.", "Toh plane origin se 5 / 5 = 1 unit door hai."]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "A player rating adds runs and wickets, each counting a different amount, plus a fixed starting score. It stops being true here: a network's weights are learned, not decided by selectors.",
+      "hi": "Player rating mein runs aur wickets alag weight se judte hain, saath mein ek fixed starting score. Fark yahan hai: network ke weights seekhe jaate hain, selectors tay nahi karte."
+    },
+    "music": {
+      "en": "A mixing desk has one slider per instrument, then adds them into one sound. It stops being true here: a weight can be negative, which works against an input instead of only making it quiet.",
+      "hi": "Mixing desk mein har instrument ka ek slider hota hai, phir sab ek awaaz mein judte hain. Fark yahan hai: weight negative bhi ho sakta hai, jo input ke khilaaf kaam karta hai, sirf dheema nahi karta."
+    },
+    "cooking": {
+      "en": "A dish's taste depends on each ingredient and how strongly it counts, plus what is already in the pan. It stops being true here: taste does not add up exactly, a neuron's sum does.",
+      "hi": "Dish ka swaad har ingredient aur uske asar par depend karta hai, plus pan mein pehle se jo hai. Fark yahan hai: swaad exactly jud-ta nahi, neuron ka sum jud-ta hai."
+    },
+    "games": {
+      "en": "A game score gives points per coin and takes points per hit, plus a start bonus. It stops being true here: inputs can be fractions and negatives, not just counts.",
+      "hi": "Game score mein har coin ke points milte hain, har hit par kat-te hain, plus start bonus. Fark yahan hai: inputs fraction aur negative bhi ho sakte hain, sirf ginti nahi."
+    }
+  }
+}

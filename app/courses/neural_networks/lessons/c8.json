@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 2,
+    "en": {
+      "q": "A model's curve passes through every training point exactly. How will it do on new points?",
+      "options": ["Just as well", "Even better", "Possibly much worse"],
+      "reveal": "Fitting every point often means fitting the noise too. New points have different noise."
+    },
+    "hi": {
+      "q": "Model ki curve har training point se exactly guzarti hai. Naye points par kaisa karegi?",
+      "options": ["Utna hi achha", "Aur bhi achha", "Shayad bahut kharab"],
+      "reveal": "Har point fit karne ka matlab aksar noise bhi fit karna hai. Naye points ka noise alag hota hai."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Choose the flexibility you trust, predict the test error, then reveal the test points.",
+      "notice": {
+        "new": "A very wiggly curve touches the dots you have, and misses the ones you have not seen.",
+        "some": "Training error only falls as flexibility grows. Test error falls, then rises.",
+        "strong": "This is the bias-variance trade: with as many parameters as points, the fit chases noise."
+      }
+    },
+    "hi": {
+      "goal": "Jis flexibility par bharosa ho use chuno, test error predict karo, phir test points dikhao.",
+      "notice": {
+        "new": "Bahut tedhi medhi curve dikhe hue dots ko chhoo leti hai, aur na dekhe hue chook jaati hai.",
+        "some": "Flexibility badhne par training error sirf ghat-ta hai. Test error pehle ghat-ta, phir badhta hai.",
+        "strong": "Yeh bias-variance trade hai: points jitne parameters hon toh fit noise ke peeche bhaagta hai."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "A network can do well on the examples it learned from and still be bad at new ones. It may have learned them by heart. This is called overfitting.",
+        "To catch it, we hide some examples before training. These are the test examples. Afterwards we check the network on them.",
+        "If it does well on both, it has found the pattern. This is called generalising. The test examples must stay hidden while we make changes, or the check means nothing."
+      ],
+      "example": {
+        "setup": "Two students prepare from 20 practice questions.",
+        "steps": ["Asha learns the answers by heart: 20 right in practice, 8 right in the exam.", "Ravi learns the method: 17 right in practice, 16 right in the exam.", "Ravi generalises. Asha overfitted."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Network seekhe hue examples par achha aur naye par kharab ho sakta hai. Shayad usne unhe ratt liya. Ise overfitting kehte hain.",
+        "Ise pakadne ke liye training se pehle kuch examples chhupa dete hain. Yeh test examples hain. Baad mein network ko in par check karte hain.",
+        "Dono par achha kare toh usne pattern pakda hai. Ise generalise karna kehte hain. Badlaav karte waqt test examples chhupe rehne chahiye, warna check bekaar hai."
+      ],
+      "example": {
+        "setup": "Do students 20 practice sawalon se taiyari karte hain.",
+        "steps": ["Asha jawab ratt leti hai: practice mein 20 sahi, exam mein 8.", "Ravi tareeka seekhta hai: practice mein 17 sahi, exam mein 16.", "Ravi generalise karta hai. Asha ne overfit kiya."]
+      }
+    }
+  },
+  "some": {
+    "answer": 0.5,
+    "en": {
+      "cards": [
+        "Split the data. Train on one part, tune choices on a validation part, and report on a test part used once.",
+        "Overfitting shows as training loss that keeps falling while test loss rises. More layers or parameters make it easier, especially with little data."
+      ],
+      "example": {
+        "setup": "Model A: train 0.02, test 0.90. Model B: train 0.15, test 0.20.",
+        "steps": ["Gap for A: 0.90 - 0.02 = 0.88", "Gap for B: 0.20 - 0.15 = 0.05", "B generalises better, and its test loss is lower."],
+        "ask": "A third model has train 0.10 and test 0.60. What is its gap?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Data ko baanto. Ek hisse par train karo, validation hisse par choices tune karo, aur test hisse par sirf ek baar report karo.",
+        "Overfitting aise dikhti hai: training loss girta rehta hai aur test loss badhta hai. Zyada layers ya parameters se yeh aasaan ho jaata hai, khaaskar kam data par."
+      ],
+      "example": {
+        "setup": "Model A: train 0.02, test 0.90. Model B: train 0.15, test 0.20.",
+        "steps": ["A ka gap: 0.90 - 0.02 = 0.88", "B ka gap: 0.20 - 0.15 = 0.05", "B behtar generalise karta hai, aur uska test loss bhi kam hai."],
+        "ask": "Teesre model ka train 0.10 aur test 0.60 hai. Uska gap kitna hai?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "Capacity, data and regularisation set the gap. Weight decay, early stopping and more data shrink it; choosing by test score leaks and biases the estimate.",
+        "With little data, use cross-validation. Very large networks can show double descent, so parameter count alone does not predict test error."
+      ],
+      "example": {
+        "setup": "You try 20 settings and report the best test score.",
+        "steps": ["The test set has now picked the model.", "The reported score is biased upwards.", "A fresh held-out set is needed for an honest number."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Capacity, data aur regularisation gap tay karte hain. Weight decay, early stopping aur zyada data ise ghatate hain; test score se chunna leak hai aur estimate ko bias karta hai.",
+        "Kam data ho toh cross-validation lagao. Bahut bade networks double descent dikha sakte hain, toh sirf parameter count se test error predict nahi hota."
+      ],
+      "example": {
+        "setup": "Aap 20 settings try karke best test score report karte hain.",
+        "steps": ["Ab test set ne model chuna hai.", "Reported score upar ki taraf biased hai.", "Imaandaar number ke liye naya held-out set chahiye."]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "A batter who practises only against one bowler may struggle in a match. It stops being true here: a batter can adapt mid-match, a trained model cannot.",
+      "hi": "Sirf ek bowler ke saamne practice karne wala batter match mein atak sakta hai. Fark yahan hai: batter match ke beech adapt kar sakta hai, trained model nahi."
+    },
+    "music": {
+      "en": "Memorising one recording note for note does not mean you can play by ear. It stops being true here: copying exactly is a skill in music, in a model it is the fault.",
+      "hi": "Ek recording note by note ratne ka matlab yeh nahi ki aap sunkar baja sakte ho. Fark yahan hai: music mein hubahu copy ek skill hai, model mein yahi galti."
+    },
+    "cooking": {
+      "en": "A recipe that works only in your own pan is not much of a recipe. It stops being true here: you can taste and fix in a new kitchen, a model is frozen.",
+      "hi": "Jo recipe sirf aapke pan mein bane woh kaam ki recipe nahi. Fark yahan hai: nayi kitchen mein aap chakhkar theek kar sakte ho, model fixed rehta hai."
+    },
+    "games": {
+      "en": "Learning one map by heart does not make you good on a new one. It stops being true here: test data should be like training data, not a completely different game.",
+      "hi": "Ek map ratne se naye map par achhe nahi ho jaate. Fark yahan hai: test data training data jaisa hona chahiye, bilkul alag game nahi."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "weighted_sum": {
+    "for": ["c2", "c3", "c4"],
+    "en": {
+      "name": "Adding weighted numbers",
+      "cards": [
+        "A weight says how much a number counts. To weigh a number, multiply it by its weight.",
+        "Weigh every number first, then add the results. Marks 8 counting 0.5 and marks 6 counting 2 give 4 and 12, so 16 together.",
+        "A negative weight makes its number count against the total. 3 with weight -2 takes 6 away."
+      ]
+    },
+    "hi": {
+      "name": "Weighted numbers jodna",
+      "cards": [
+        "Weight batata hai ki number kitna gina jayega. Number ko weigh karne ke liye use weight se multiply karein.",
+        "Pehle har number ko weigh karein, phir results jodein. 8 marks ka weight 0.5 aur 6 marks ka weight 2 ho toh 4 aur 12, yaani total 16.",
+        "Negative weight wala number total se ghat-ta hai. 3 ka weight -2 ho toh 6 kam ho jayenge."
+      ]
+    }
+  },
+  "slope": {
+    "for": ["c6", "c7"],
+    "en": {
+      "name": "Slope",
+      "cards": [
+        "Slope tells how much the height changes when you move one step to the right.",
+        "A positive slope goes uphill to the right. A negative slope goes downhill to the right.",
+        "At the very bottom of a valley the slope is 0. The further up the side you are, the steeper it usually is."
+      ]
+    },
+    "hi": {
+      "name": "Slope",
+      "cards": [
+        "Slope batata hai ki right ki taraf ek kadam chalne par height kitni badalti hai.",
+        "Positive slope right ki taraf chadhaai hai. Negative slope right ki taraf utraai hai.",
+        "Valley ke bilkul neeche slope 0 hota hai. Side par jitna upar honge, aam taur par utni khadi dhalaan."
+      ]
+    }
+  },
+  "graphs": {
+    "for": ["c1", "c5", "c8"],
+    "en": {
+      "name": "Reading a graph",
+      "cards": [
+        "The line along the bottom is what you choose. The line up the side is what you get.",
+        "To read a point, go straight down to the bottom line and straight across to the side line.",
+        "When two curves share a graph, compare their heights at the same place along the bottom."
+      ]
+    },
+    "hi": {
+      "name": "Graph padhna",
+      "cards": [
+        "Neeche wali line woh hai jo aap chunte hain. Side wali line woh hai jo aapko milta hai.",
+        "Kisi point ko padhne ke liye seedha neeche wali line tak aur seedha side wali line tak jaayein.",
+        "Ek graph par do curves hon toh neeche ki same jagah par unki height compare karein."
+      ]
+    }
+  }
+}

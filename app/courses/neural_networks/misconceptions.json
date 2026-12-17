@@ -1,0 +1,274 @@
+{
+  "m01": {
+    "demo": "c1",
+    "en": {
+      "name": "a programmer sets the weights by hand",
+      "fix": "Nobody types the weights in. Training changes them a little at a time until the outputs fit the examples.",
+      "open": "A spam filter has millions of numbers inside it. Who do you think chose them?",
+      "show": "Run the sorting demo. Write a rule by hand, then let the network find one from the same points.",
+      "check": "Give a network new examples of a different pattern. What changes, and who changes it?"
+    },
+    "hi": {
+      "name": "programmer weights khud haath se set karta hai",
+      "fix": "Weights koi type nahi karta. Training unhe thoda thoda badalti hai jab tak outputs examples se match na ho jaayein.",
+      "open": "Ek spam filter ke andar lakhon numbers hote hain. Aapko kya lagta hai, unhe kisne chuna?",
+      "show": "Sorting demo chalayein. Pehle haath se rule banayein, phir network ko unhi points se rule dhoondhne dein.",
+      "check": "Network ko kisi naye pattern ke examples do. Kya badlega, aur kaun badlega?"
+    }
+  },
+  "m02": {
+    "demo": "c1",
+    "en": {
+      "name": "the network stores its training examples and looks them up",
+      "fix": "A trained network keeps only its weights, not the examples. It can answer for inputs it has never seen.",
+      "open": "A network trained on 1,000 photos is shown a brand new one. Can it answer? How?",
+      "show": "Train on the sorting demo, then look at a spot where there was never a point. It still gets a colour.",
+      "check": "If all the training examples were deleted after training, what could the network still do?"
+    },
+    "hi": {
+      "name": "network training examples ko store karke unhe dhoondhta hai",
+      "fix": "Trained network sirf apne weights rakhta hai, examples nahi. Jo input usne kabhi nahi dekha uska bhi jawab deta hai.",
+      "open": "1,000 photos par trained network ko ek bilkul nayi photo dikhayi. Kya woh jawab de payega? Kaise?",
+      "show": "Sorting demo train karein, phir aisi jagah dekhein jahan koi point tha hi nahi. Use bhi colour milta hai.",
+      "check": "Training ke baad saare examples delete kar dein, toh network abhi bhi kya kar sakta hai?"
+    }
+  },
+  "m03": {
+    "demo": "c2",
+    "en": {
+      "name": "bias in a neuron means unfairness",
+      "fix": "In a neuron, bias is just a number added to the weighted sum. It shifts the output up or down.",
+      "open": "A neuron gives 0 whenever all inputs are 0. How could we make it give 2 instead?",
+      "show": "In the neuron demo, set every weight to 0 and move only the bias slider.",
+      "check": "What does raising the bias by 1 do to the weighted sum?"
+    },
+    "hi": {
+      "name": "neuron mein bias ka matlab nainsaafi hai",
+      "fix": "Neuron mein bias bas ek number hai jo weighted sum mein add hota hai. Yeh output ko upar ya neeche khiskata hai.",
+      "open": "Jab saare inputs 0 hon toh neuron 0 deta hai. Usse 2 kaise dilwayein?",
+      "show": "Neuron demo mein saare weights 0 karein aur sirf bias slider chalayein.",
+      "check": "Bias ko 1 badhane se weighted sum par kya asar hota hai?"
+    }
+  },
+  "m04": {
+    "demo": "c2",
+    "en": {
+      "name": "a bigger weight always means a bigger output",
+      "fix": "With a negative input, a bigger weight pushes the output down. The sign of the input matters.",
+      "open": "The input is -2. Which gives the bigger result: weight 1 or weight 5?",
+      "show": "In the neuron demo, keep one input negative and drag its weight upwards while watching the sum.",
+      "check": "With inputs 1 and -3, which weight would you raise to make the output smaller?"
+    },
+    "hi": {
+      "name": "bada weight hamesha bada output deta hai",
+      "fix": "Input negative ho toh bada weight output ko neeche dhakelta hai. Input ka sign matter karta hai.",
+      "open": "Input -2 hai. Bada result kaun dega: weight 1 ya weight 5?",
+      "show": "Neuron demo mein ek input negative rakhein, uska weight badhayein aur sum dekhte rahein.",
+      "check": "Inputs 1 aur -3 hain. Output chhota karne ke liye kaunsa weight badhayenge?"
+    }
+  },
+  "m05": {
+    "demo": "c3",
+    "en": {
+      "name": "activation functions are optional decoration",
+      "fix": "Without them, any number of layers collapses into one straight-line rule. The bend is what lets layers help.",
+      "open": "Double a number, then add 3. Then triple it. Could one single step have done the same?",
+      "show": "Switch the activation off in the curve demo and watch the two layers become one line.",
+      "check": "A network has ten layers and no activation. What shapes can it draw?"
+    },
+    "hi": {
+      "name": "activation functions sirf sajawat hain, zaroori nahi",
+      "fix": "Inke bina kitni bhi layers ek hi seedhi line wale rule mein simat jaati hain. Mod (bend) hi layers ko useful banata hai.",
+      "open": "Number ko double karo, 3 jodo, phir triple karo. Kya yeh ek hi step mein ho sakta tha?",
+      "show": "Curve demo mein activation band karein aur dekhein ki do layers ek line ban jaati hain.",
+      "check": "Ek network mein das layers hain par activation nahi. Woh kaisi shapes bana sakta hai?"
+    }
+  },
+  "m06": {
+    "demo": "c8",
+    "en": {
+      "name": "more layers are always better",
+      "fix": "A bigger model can memorise noise. It needs enough data, and test results decide whether it helped.",
+      "open": "You have 12 data points. Would a model with a million weights be a good idea?",
+      "show": "In the fitting demo, push flexibility to the maximum and compare training and test error.",
+      "check": "How would you find out whether adding a layer actually helped?"
+    },
+    "hi": {
+      "name": "zyada layers hamesha behtar hoti hain",
+      "fix": "Bada model noise ko ratt sakta hai. Use kaafi data chahiye, aur test results hi batate hain ki fayda hua ya nahi.",
+      "open": "Aapke paas 12 data points hain. Kya lakhon weights wala model sahi rahega?",
+      "show": "Fitting demo mein flexibility maximum karein aur training aur test error compare karein.",
+      "check": "Kaise pata karenge ki ek layer jodne se sach mein fayda hua?"
+    }
+  },
+  "m07": {
+    "demo": "c4",
+    "en": {
+      "name": "the forward pass is when the network learns",
+      "fix": "The forward pass only computes an output with the current weights. Weights change later, after the loss and backpropagation.",
+      "open": "When you use a calculator, does the calculator change? What about a network making a prediction?",
+      "show": "Step through the signal demo and check the weights before and after. They are the same.",
+      "check": "After one forward pass, what has changed in the network?"
+    },
+    "hi": {
+      "name": "network forward pass ke time seekhta hai",
+      "fix": "Forward pass sirf maujooda weights se output nikalta hai. Weights baad mein badalte hain, loss aur backpropagation ke baad.",
+      "open": "Calculator use karne se kya calculator badalta hai? Network prediction kare tab?",
+      "show": "Signal demo ko step by step chalayein aur pehle aur baad ke weights dekhein. Same hain.",
+      "check": "Ek forward pass ke baad network mein kya badla?"
+    }
+  },
+  "m08": {
+    "demo": "c5",
+    "en": {
+      "name": "loss is the percentage of wrong answers",
+      "fix": "Loss measures how far each prediction is from its target. Two models with the same answers right can have different losses.",
+      "open": "Two archers both miss the centre. Are their shots equally bad?",
+      "show": "In the error squares demo, move a prediction slowly and watch the loss change smoothly.",
+      "check": "Target 10. One model says 9, another says 4. Compare their squared losses."
+    },
+    "hi": {
+      "name": "loss galat jawabon ka percentage hai",
+      "fix": "Loss batata hai ki har prediction target se kitni door hai. Same number of sahi jawab wale do models ka loss alag ho sakta hai.",
+      "open": "Do teerandaaz centre chook gaye. Kya dono ke shots barabar kharab hain?",
+      "show": "Error squares demo mein prediction dheere khiskayein aur loss ko smoothly badalte dekhein.",
+      "check": "Target 10 hai. Ek model 9 kehta hai, doosra 4. Dono ka squared loss compare karein."
+    }
+  },
+  "m09": {
+    "demo": "c8",
+    "en": {
+      "name": "zero training loss means a good model",
+      "fix": "A model can get every training example right by memorising it. Only unseen test data shows whether it learned the pattern.",
+      "open": "A student memorises last year's paper word for word. Are they ready for this year's?",
+      "show": "In the fitting demo, drive training error to nearly zero, then reveal the test points.",
+      "check": "Training loss 0, test loss 9. What do you say about this model?"
+    },
+    "hi": {
+      "name": "training loss zero matlab model achha hai",
+      "fix": "Model har training example ratt kar sahi kar sakta hai. Pattern seekha ya nahi, yeh sirf naya test data batata hai.",
+      "open": "Ek student ne pichhle saal ka paper ratt liya. Kya woh is saal ke liye ready hai?",
+      "show": "Fitting demo mein training error lagbhag zero karein, phir test points dikhayein.",
+      "check": "Training loss 0, test loss 9. Is model ke baare mein kya kahenge?"
+    }
+  },
+  "m10": {
+    "demo": "c6",
+    "en": {
+      "name": "a higher learning rate always learns faster",
+      "fix": "A rate that is too high jumps past the lowest point. It can bounce for ever or fly further away.",
+      "open": "You walk towards a chair in the dark with giant leaps. What goes wrong?",
+      "show": "In the ball demo, try rates 0.1, 0.5, 1.0 and 1.1 and compare.",
+      "check": "The loss grows after every step. What would you change first?"
+    },
+    "hi": {
+      "name": "bada learning rate hamesha jaldi seekhta hai",
+      "fix": "Bahut bada rate lowest point ke paar kood jaata hai. Woh hamesha idhar udhar uchhal sakta hai ya door bhaag sakta hai.",
+      "open": "Andhere mein kursi ki taraf bade bade kadam loge toh kya gadbad hogi?",
+      "show": "Ball demo mein rate 0.1, 0.5, 1.0 aur 1.1 try karke compare karein.",
+      "check": "Har step ke baad loss badh raha hai. Sabse pehle kya badlenge?"
+    }
+  },
+  "m11": {
+    "demo": "c6",
+    "en": {
+      "name": "one gradient step reaches the best answer",
+      "fix": "Each step only moves part of the way downhill. Training repeats it many times.",
+      "open": "From the top of a hill, does one step downhill put you at the bottom?",
+      "show": "In the ball demo, set the rate to 0.1 and count the steps to get close to 5.",
+      "check": "Why does training run for thousands of steps?"
+    },
+    "hi": {
+      "name": "ek gradient step mein best answer mil jaata hai",
+      "fix": "Har step thoda sa hi neeche le jaata hai. Training ise bahut baar dohrati hai.",
+      "open": "Pahaadi ke upar se ek kadam neeche lene par kya aap bottom par pahunch jaate hain?",
+      "show": "Ball demo mein rate 0.1 rakhein aur 5 ke paas pahunchne ke steps ginein.",
+      "check": "Training hazaaron steps tak kyun chalti hai?"
+    }
+  },
+  "m12": {
+    "demo": "c6",
+    "en": {
+      "name": "the gradient points towards the lowest loss",
+      "fix": "The gradient points uphill. To lower the loss we step the opposite way, which is why the rule has a minus sign.",
+      "open": "If the slope at your feet rises to the east, which way is downhill?",
+      "show": "In the ball demo, start left of 5 and note the sign of the gradient and the direction of the step.",
+      "check": "The gradient for a weight is +4. Should the weight go up or down?"
+    },
+    "hi": {
+      "name": "gradient lowest loss ki taraf point karta hai",
+      "fix": "Gradient upar ki taraf point karta hai. Loss ghatane ke liye ulti taraf step lete hain, isiliye rule mein minus sign hai.",
+      "open": "Agar pairon ke neeche dhalaan east ki taraf upar jaati hai, toh neeche kis taraf hai?",
+      "show": "Ball demo mein 5 ke left se shuru karein, gradient ka sign aur step ki direction dekhein.",
+      "check": "Ek weight ka gradient +4 hai. Weight badhana chahiye ya ghatana?"
+    }
+  },
+  "m13": {
+    "demo": "c7",
+    "en": {
+      "name": "backpropagation sends the input data backwards",
+      "fix": "What travels backwards is blame: how much the loss changes when each value changes. The data is not sent back.",
+      "open": "A team loses a match and reviews it from the last ball backwards. Do they replay the match in reverse?",
+      "show": "In the blame demo, compare the blue numbers going forward with the orange numbers coming back.",
+      "check": "What exactly moves from the output towards the first layer?"
+    },
+    "hi": {
+      "name": "backpropagation input data ko peeche bhejta hai",
+      "fix": "Peeche blame jaata hai: har value badalne par loss kitna badalta hai. Data wapas nahi bheja jaata.",
+      "open": "Team match haarne ke baad aakhri ball se peeche review karti hai. Kya match ulta khelti hai?",
+      "show": "Blame demo mein aage jaate neele numbers aur wapas aate orange numbers compare karein.",
+      "check": "Output se pehli layer ki taraf exactly kya jaata hai?"
+    }
+  },
+  "m14": {
+    "demo": "c7",
+    "en": {
+      "name": "backpropagation and gradient descent are the same thing",
+      "fix": "Backpropagation works out the gradients. Gradient descent then uses them to change the weights.",
+      "open": "A map shows which way is downhill. Is reading the map the same as walking?",
+      "show": "In the blame demo, stop after the orange numbers. No weight has moved yet. Then take the step.",
+      "check": "Which part computes, and which part updates?"
+    },
+    "hi": {
+      "name": "backpropagation aur gradient descent ek hi cheez hain",
+      "fix": "Backpropagation gradients nikalta hai. Phir gradient descent unse weights badalta hai.",
+      "open": "Map batata hai ki neeche kidhar hai. Kya map padhna aur chalna ek hi baat hai?",
+      "show": "Blame demo mein orange numbers ke baad rukein. Abhi koi weight nahi badla. Phir step lein.",
+      "check": "Kaunsa hissa calculate karta hai aur kaunsa update?"
+    }
+  },
+  "m15": {
+    "demo": "c7",
+    "en": {
+      "name": "every weight gets the same correction",
+      "fix": "Each weight is corrected by its own gradient. Weights that affected the error more change more.",
+      "open": "In a group project that went wrong, should everyone redo the same amount of work?",
+      "show": "In the blame demo, compare the gradients for the two weights.",
+      "check": "A weight's input was 0. How much is it corrected?"
+    },
+    "hi": {
+      "name": "har weight ko same correction milta hai",
+      "fix": "Har weight apne gradient se theek hota hai. Jisne error par zyada asar dala, woh zyada badalta hai.",
+      "open": "Group project bigad gaya. Kya sabko barabar kaam dobara karna chahiye?",
+      "show": "Blame demo mein dono weights ke gradients compare karein.",
+      "check": "Ek weight ka input 0 tha. Uska correction kitna hoga?"
+    }
+  },
+  "m16": {
+    "demo": "c8",
+    "en": {
+      "name": "test data may be used to tune the model",
+      "fix": "Once you adjust a model using the test data, that data is no longer unseen. Tune with a separate validation set.",
+      "open": "If the exam paper is used for practice, what does the exam score mean?",
+      "show": "In the fitting demo, pick the flexibility that looks best on test points and ask what is left to judge it with.",
+      "check": "You have 100 examples. How would you split them, and why?"
+    },
+    "hi": {
+      "name": "test data se model tune kar sakte hain",
+      "fix": "Test data dekhkar model badla toh woh data unseen nahi raha. Tuning ke liye alag validation set rakhein.",
+      "open": "Agar exam paper hi practice mein de diya, toh exam ke marks ka kya matlab?",
+      "show": "Fitting demo mein test points par sabse achhi flexibility chunein, phir poochhein ki ab judge kis se karein.",
+      "check": "Aapke paas 100 examples hain. Kaise baantenge, aur kyun?"
+    }
+  }
+}

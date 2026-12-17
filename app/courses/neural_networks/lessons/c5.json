@@ -1,0 +1,122 @@
+{
+  "predict": {
+    "answer": 2,
+    "en": {
+      "q": "One prediction misses by 1 and another misses by 3. With squared loss, how much worse is the second?",
+      "options": ["The same, both are wrong", "Three times worse", "Nine times worse"],
+      "reveal": "Squaring turns misses of 1 and 3 into losses of 1 and 9. Big misses count much more."
+    },
+    "hi": {
+      "q": "Ek prediction 1 se chooki aur doosri 3 se. Squared loss mein doosri kitni zyada kharab hai?",
+      "options": ["Barabar, dono galat hain", "Teen guna", "Nau guna"],
+      "reveal": "Square karne par 1 aur 3 ki chook 1 aur 9 ka loss banti hai. Badi chook bahut zyada ginti hai."
+    }
+  },
+  "play": {
+    "en": {
+      "goal": "Drag the predictions until the total loss is below 1.",
+      "notice": {
+        "new": "The square grows quickly when a prediction moves away from its target.",
+        "some": "Loss is zero only when the prediction equals the target. It is never negative.",
+        "strong": "The slope of the squared error is twice the miss, so far points pull hardest."
+      }
+    },
+    "hi": {
+      "goal": "Predictions ko drag karo jab tak total loss 1 se kam na ho.",
+      "notice": {
+        "new": "Prediction target se door jaaye toh square tezi se bada hota hai.",
+        "some": "Loss zero tabhi hota hai jab prediction target ke barabar ho. Negative kabhi nahi.",
+        "strong": "Squared error ka slope chook ka dugna hai, isliye door wale points sabse zor se khinchte hain."
+      }
+    }
+  },
+  "new": {
+    "en": {
+      "cards": [
+        "To improve, a network needs to know how wrong it is. The number that says this is called the loss.",
+        "A simple kind: take the gap between the prediction and the right answer, then multiply the gap by itself. This is squared loss.",
+        "A small loss means close. A big loss means far. Loss is not a count of wrong answers. A near miss scores much better than a wild one."
+      ],
+      "example": {
+        "setup": "The right answer is 10. Two guesses: 9 and 6.",
+        "steps": ["Guess 9 is off by 1. One times one is 1.", "Guess 6 is off by 4. Four times four is 16.", "Guess 9 has the smaller loss, so it is better."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Sudharne ke liye network ko pata hona chahiye ki woh kitna galat hai. Yeh batane wale number ko loss kehte hain.",
+        "Ek simple tareeka: prediction aur sahi jawab ke beech ka fark lo, phir use khud se multiply karo. Yeh squared loss hai.",
+        "Chhota loss matlab kareeb. Bada loss matlab door. Loss galat jawabon ki ginti nahi hai. Thoda chookna bahut zyada chookne se kaafi behtar hai."
+      ],
+      "example": {
+        "setup": "Sahi jawab 10 hai. Do guess: 9 aur 6.",
+        "steps": ["Guess 9, 1 se chooka. Ek guna ek yaani 1.", "Guess 6, 4 se chooka. Chaar guna chaar yaani 16.", "Guess 9 ka loss chhota hai, toh woh behtar hai."]
+      }
+    }
+  },
+  "some": {
+    "answer": 2.5,
+    "en": {
+      "cards": [
+        "A loss function turns predictions and targets into one number to make small. Squared loss for one example is (y - t)^2.",
+        "Over many examples we usually take the average. It is not the error rate: it keeps falling as predictions get closer, even if no answer flips from wrong to right."
+      ],
+      "example": {
+        "setup": "Targets 2 and 5. Predictions 3 and 3.",
+        "steps": ["(3 - 2)^2 = 1", "(3 - 5)^2 = 4", "Take the average of the two losses."],
+        "ask": "Finish it: what is the average loss?"
+      }
+    },
+    "hi": {
+      "cards": [
+        "Loss function predictions aur targets ko ek number mein badalta hai jise chhota karna hai. Ek example ka squared loss (y - t)^2 hai.",
+        "Kai examples par aam taur par average lete hain. Yeh error rate nahi hai: predictions kareeb aane par ghat-ta rehta hai, chahe koi jawab galat se sahi na hua ho."
+      ],
+      "example": {
+        "setup": "Targets 2 aur 5. Predictions 3 aur 3.",
+        "steps": ["(3 - 2)^2 = 1", "(3 - 5)^2 = 4", "Dono losses ka average lo."],
+        "ask": "Ise poora karein: average loss kitna hai?"
+      }
+    }
+  },
+  "strong": {
+    "en": {
+      "cards": [
+        "Mean squared error corresponds to maximum likelihood under Gaussian noise. Its minimiser over constants is the mean of the targets.",
+        "Absolute error gives the median instead and resists outliers. For classification, cross-entropy keeps gradients useful where sigmoid with squared error flattens."
+      ],
+      "example": {
+        "setup": "Targets 1, 2, 9. One constant prediction c.",
+        "steps": ["Squared error is smallest at the mean, 4.", "Absolute error is smallest at the median, 2.", "The outlier 9 moves only the mean."]
+      }
+    },
+    "hi": {
+      "cards": [
+        "Mean squared error Gaussian noise maan kar maximum likelihood hai. Constants mein ise minimise karne wala targets ka mean hai.",
+        "Absolute error median deta hai aur outliers se kam hilta hai. Classification mein cross-entropy gradients ko kaam ka rakhta hai, jahan sigmoid ke saath squared error flat ho jaata hai."
+      ],
+      "example": {
+        "setup": "Targets 1, 2, 9. Ek constant prediction c.",
+        "steps": ["Squared error mean 4 par sabse chhota hai.", "Absolute error median 2 par sabse chhota hai.", "Outlier 9 sirf mean ko khinchta hai."]
+      }
+    }
+  },
+  "analogy": {
+    "cricket": {
+      "en": "A bowler aiming at the stumps: missing by a little is better than missing by a metre. It stops being true here: in cricket a miss is a miss, loss still tells the two apart.",
+      "hi": "Bowler stumps par nishana lagata hai: thoda chookna ek metre chookne se behtar. Fark yahan hai: cricket mein miss toh miss hai, loss phir bhi dono mein fark karta hai."
+    },
+    "music": {
+      "en": "A tuner shows how far a note is from the right pitch, not just that it is wrong. It stops being true here: squared loss punishes big gaps much more than a tuner's needle shows.",
+      "hi": "Tuner batata hai ki sur sahi pitch se kitna door hai, sirf galat nahi kehta. Fark yahan hai: squared loss bade fark ko tuner ki sui se kahin zyada saza deta hai."
+    },
+    "cooking": {
+      "en": "Slightly too much salt is fine, far too much ruins the dish. It stops being true here: too little and too much cost the same in squared loss.",
+      "hi": "Thoda zyada namak chal jaata hai, bahut zyada dish bigad deta hai. Fark yahan hai: squared loss mein kam aur zyada ki keemat barabar hai."
+    },
+    "games": {
+      "en": "In darts, the further from the bull, the worse you did. It stops being true here: a dartboard scores in rings, loss changes smoothly with every millimetre.",
+      "hi": "Darts mein bull se jitna door, utna kharab. Fark yahan hai: dartboard rings mein score karta hai, loss har millimetre ke saath smoothly badalta hai."
+    }
+  }
+}

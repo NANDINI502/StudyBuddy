@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 
 from app import (
     auth, authoring, course as courses, db, learning, lessons, llm, schemas, teacher, tutoring,
@@ -331,7 +331,12 @@ def new_class(body: schemas.NewClass, conn: Conn):
 def demo(conn: Conn, lang: schemas.Lang = "en"):
     cls = conn.execute(select(db.classes).where(db.classes.c.is_demo.is_(True))).first()
     if not cls:
-        raise HTTPException(404, "The demo class has not been set up yet.")
+        # Keep the read-only demo link self-starting on a fresh deployment.
+        # The full seeded dataset is optional; the built-in course is enough
+        # to preview the teacher dashboard without a separate admin command.
+        made = teacher.create_class(conn, "Layerwise demo class", "en", custom=False)
+        conn.execute(update(db.classes).where(db.classes.c.id == made["class_id"]).values(is_demo=True))
+        cls = conn.execute(select(db.classes).where(db.classes.c.id == made["class_id"])).first()
     board = teacher.dashboard(conn, cls, lang)
     board["class"]["code"] = None
     return board

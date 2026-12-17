@@ -235,3 +235,25 @@ def slip(item: dict, given: float) -> str | None:
         if abs(given - value) <= TOLERANCE and abs(value - item["answer"]) > TOLERANCE:
             return name
     return None
+
+
+POINTERS = {
+    "rule": {"en": "Multiply first, then add the fixed starting amount.", "hi": "Pehle multiply karein, phir shuru wali fixed rakam jodein."},
+    "sum": {"en": "Multiply each input by its own weight before adding anything.", "hi": "Kuch bhi jodne se pehle har input ko uske weight se multiply karein."},
+    "relu": {"en": "Find the weighted sum plus bias first. Then ask what ReLU does to a number of that sign.", "hi": "Pehle weighted sum plus bias nikaalein. Phir sochein us sign wale number ke saath ReLU kya karta hai."},
+    "sigmoid": {"en": "Sigmoid is 1 / (1 + e^-z). Work out e^-z first.", "hi": "Sigmoid hai 1 / (1 + e^-z). Pehle e^-z nikaalein."},
+    "forward": {"en": "Finish both hidden values, including ReLU, before the output.", "hi": "Output se pehle dono hidden values ReLU samet poori karein."},
+    "loss": {"en": "Find the gap between prediction and target, then square it.", "hi": "Prediction aur target ka gap nikaalein, phir square karein."},
+    "step": {"en": "Find the gradient 2(w - target) first. Then move against it.", "hi": "Pehle gradient 2(w - target) nikaalein. Phir uske ulte chalein."},
+    "blame": {"en": "Run forward to get h and y. Then multiply the changes from the loss back to w1.", "hi": "Forward chalakar h aur y nikaalein. Phir loss se w1 tak badlaavon ko multiply karein."},
+    "gap": {"en": "Average the three test losses before comparing.", "hi": "Compare karne se pehle teeno test losses ka average lein."},
+}
+
+
+def hints(item: dict, lang: str) -> list[str]:
+    """A pointer, then the early working. Never a line that already states the answer."""
+    working = [
+        step for step in item["steps"][:-1]
+        if abs(float(step.rsplit("=", 1)[-1]) - item["answer"]) > TOLERANCE
+    ]
+    return [POINTERS[item["kind"]][lang], *working[:2]]

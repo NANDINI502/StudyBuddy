@@ -1,0 +1,76 @@
+"""One job in, one validated object out."""
+
+import logging
+
+from openai import APIError, OpenAI, RateLimitError
+from pydantic import BaseModel, ValidationError
+
+from app import quota
+from app.config import settings
+
+log = logging.getLogger("layerwise.llm")
+
+MAX_OUTPUT = 3500
+
+
+class Unavailable(Exception):
+    """Live AI cannot answer right now. Everything built in keeps working."""
+
+    def __init__(self, reason: str, retry_after: int | None = None):
+        super().__init__(reason)
+        self.reason = reason
+        self.retry_after = retry_after
+
+
+def models_for(role: str) -> list[str]:
+    """The model for a role and one fallback. Writing and checking never share a model."""
+    s = settings()
+    return {
+        "write": [s.model_write, s.model_chat],
+        "check": [s.model_check],
+        "chat": [s.model_chat, s.model_write],
+    }[role]
+
+
+def _send(model: str, system: str, user: str, schema: type[BaseModel], temperature: float):
+    """The only network call. Tests replace it."""
+    s = settings()
+    if not s.llm_api_key:
+        raise Unavailable("no_key")
+    client = OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key, timeout=60, max_retries=0)
+    extra = {"reasoning_effort": "low"} if "gpt-oss" in model else {}
+    reply = client.chat.completions.create(
+        model=model,
+        temperature=temperature,
+        max_completion_tokens=MAX_OUTPUT,
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+        response_format={
+            "type": "json_schema",
+            "json_schema": {"name": schema.__name__, "strict": True, "schema": schema.model_json_schema()},
+        },
+        **extra,
+    )
+    return reply.choices[0].message.content, reply.usage.prompt_tokens, reply.usage.completion_tokens
+
+
+def run(job: str, role: str, system: str, user: str, schema: type[BaseModel], *,
+        class_id: str | None, student_id: str | None = None, temperature: float = 0.3):
+    retry_after = None
+    for model in models_for(role):
+        try:
+            text, tokens_in, tokens_out = _send(model, system, user, schema, temperature)
+        except RateLimitError as error:
+            retry_after = int(float(error.response.headers.get("retry-after", 60)))
+            continue
+        except APIError as error:
+            log.warning("llm job=%s model=%s failed: %s", job, model, type(error).__name__)
+            continue
+
+        quota.record(class_id=class_id, student_id=student_id, job=job, model=model,
+                     tokens_in=tokens_in, tokens_out=tokens_out)
+        log.info("llm job=%s model=%s tokens_in=%s tokens_out=%s", job, model, tokens_in, tokens_out)
+        try:
+            return schema.model_validate_json(text), model
+        except ValidationError:
+            log.warning("llm job=%s model=%s returned an invalid shape", job, model)
+    raise Unavailable("busy", retry_after)

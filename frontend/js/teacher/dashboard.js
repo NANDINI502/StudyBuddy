@@ -110,7 +110,9 @@ function Students({ board, client, reload, onError }) {
   return html`
     <section>
       <h2>${tr("Students", "Students")}</h2>
-      ${!board.students.length && html`<p class="muted">${tr(`No students yet. Share code ${board.class.code} to get started.`, `Abhi koi student nahi. Shuru karne ke liye code ${board.class.code} share karein.`)}</p>`}
+      ${!board.students.length && html`<p class="muted">${board.class.demo
+        ? tr("Demo preview: no real students are connected yet.", "Demo preview: abhi koi real student connected nahi hai.")
+        : tr(`No students yet. Share code ${board.class.code} to get started.`, `Abhi koi student nahi. Shuru karne ke liye code ${board.class.code} share karein.`)}</p>`}
       ${board.students.length > 0 && html`
         <div class="table-wrap">
           <table>

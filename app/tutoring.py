@@ -72,8 +72,8 @@ def tutor(student, course: Course, concept_id: str, message: str) -> dict:
     asked = shown["q"] + " " + " | ".join(shown.get("options", [])) if shown else "none"
     system = prompts.TUTOR.format(
         concept=pick(concept["name"], lang), level=level, level_rules=prompts.LEVEL_RULES[level],
-        question=asked, attempts=current["tries"] if current else 0, hint_step=min(3, asks + 1),
-        course="this course", language_rule=prompts.LANGUAGE[lang])
+        question=asked, attempts=current["tries"] if current else 0, hint_step=min(3, asks + 1) if question else "none",
+        course=course.title, language_rule=prompts.LANGUAGE[lang])
     history = "\n".join(f"{t.role}: {t.text}" for t in reversed(turns))
     user = f"{history}\nlearner: {message}".strip()
 

@@ -68,6 +68,14 @@ def _sound_map(concepts) -> bool:
     return 5 <= len(concepts) <= 9
 
 
+def choose(conn, class_id: str, subject: str, topic: str, goals: str):
+    """Remember the topic picked with the class, so the course form starts filled in."""
+    course_id = conn.scalar(select(db.classes.c.course_id).where(db.classes.c.id == class_id))
+    conn.execute(insert(db.courses).values(
+        id=course_id, class_id=class_id, title=f"{subject}: {topic}" if subject else topic, goals=goals,
+        notes="", status="chosen", not_covered=[], created_at=db.now()))
+
+
 def propose(cls, topic: str, goals: str, notes: str) -> dict:
     notes, summarised = condense(cls, notes.strip())
     need_quota(cls.id, None)
@@ -80,13 +88,18 @@ def propose(cls, topic: str, goals: str, notes: str) -> dict:
     else:
         raise llm.Unavailable("rejected")
 
+    missing = [p.part for p in result.goal_parts if not p.in_notes] + result.not_covered if notes else []
+
     # Ids are ours, never the model's, so they are safe to use in keys and URLs.
-    ids = {c.id: f"k{n}" for n, c in enumerate(result.concepts, 1)}
+    # A new map continues the numbering, so progress on the old one never counts as progress on it.
     with db.engine().begin() as conn:
+        used = conn.scalars(select(db.concepts.c.id).where(db.concepts.c.course_id == cls.course_id))
+        first = 1 + max((int(i[1:]) for i in used if i[1:].isdigit()), default=0)
+        ids = {c.id: f"k{n}" for n, c in enumerate(result.concepts, first)}
         clear(conn, cls)
         conn.execute(insert(db.courses).values(
             id=cls.course_id, class_id=cls.id, title=topic[:200], goals=goals, notes=notes,
-            status="draft", not_covered=result.not_covered if notes else [], created_at=db.now()))
+            status="draft", not_covered=missing, created_at=db.now()))
         for position, concept in enumerate(result.concepts):
             conn.execute(insert(db.concepts).values(
                 course_id=cls.course_id, id=ids[concept.id], position=position,
@@ -104,22 +117,38 @@ def clear(conn, cls):
     conn.execute(delete(db.questions).where(db.questions.c.class_id == cls.id))
 
 
+def _failed_sets(conn, cls) -> set[str]:
+    """Concepts where too few AI questions passed, so students have none."""
+    rows = conn.execute(select(db.content.c.concept, db.content.c.body).where(
+        db.content.c.class_id == cls.id, db.content.c.kind == "questions", db.content.c.status == "ready"))
+    return {row.concept for row in rows if row.body["status"] == "review"}
+
+
 def draft(conn, cls) -> dict | None:
     row = conn.execute(select(db.courses).where(db.courses.c.id == cls.course_id)).first()
     if not row:
         return None
     concepts = conn.execute(select(db.concepts).where(db.concepts.c.course_id == cls.course_id)
                             .order_by(db.concepts.c.position)).all()
-    needs_review = set(conn.scalars(select(db.questions.c.concept).where(
-        db.questions.c.class_id == cls.id, db.questions.c.status == "review")))
+    needs_review = _failed_sets(conn, cls)
     written = dict(conn.execute(select(db.content.c.concept, db.content.c.checked).where(
         db.content.c.class_id == cls.id, db.content.c.kind == "lesson")).all())
     return {
-        "title": row.title, "status": row.status, "not_covered": row.not_covered,
+        "title": row.title, "goals": row.goals, "status": row.status, "not_covered": row.not_covered,
         "concepts": [{"id": c.id, "name": c.name, "goal": c.goal, "needs": c.needs,
                       "written": c.id in written, "checked": bool(written.get(c.id)),
                       "needs_review": c.id in needs_review} for c in concepts],
     }
+
+
+def rewrite_questions(conn, cls, concept_id: str):
+    """Forget a set that failed its checks, so the next visit to the lesson writes a new one."""
+    if concept_id not in _failed_sets(conn, cls):
+        raise HTTPException(409, "The questions for this concept passed their checks. Edit or hide them instead.")
+    conn.execute(delete(db.questions).where(
+        db.questions.c.class_id == cls.id, db.questions.c.concept == concept_id, db.questions.c.status == "review"))
+    conn.execute(delete(db.content).where(
+        db.content.c.class_id == cls.id, db.content.c.concept == concept_id, db.content.c.kind == "questions"))
 
 
 def approve(conn, cls, concepts: list[schemas.MapConcept]):

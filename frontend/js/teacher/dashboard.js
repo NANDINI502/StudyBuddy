@@ -2,7 +2,8 @@ import { html, useState, useLoad, useWhileVisible, tr, go, store, getLang } from
 import { api, teacherApi } from "../api.js";
 import { ErrorNote, Loading } from "../ui/common.js";
 import { NetworkMap } from "../ui/map.js";
-import { levelName } from "../student/placement.js";
+import { levelName, LEVEL_COLOURS } from "../student/placement.js";
+import { Says } from "../ui/buddy.js";
 
 function ago(iso) {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
@@ -26,6 +27,14 @@ function ClassMap({ board }) {
       <p class="small muted">${tr("The number is how many students have learned each idea.", "Number batata hai ki kitne students ne idea seekh liya.")}</p>
       <div class="board"><${NetworkMap} concepts=${board.concepts} counts=${counts}/></div>
     </section>`;
+}
+
+/** How many students are working at each level. */
+function Levels({ students }) {
+  const counts = ["new", "some", "strong"].map((l) => [l, students.filter((s) => s.level === l).length]).filter(([, n]) => n);
+  if (!counts.length) return null;
+  return html`<div class="dist">${counts.map(([l, n]) => html`
+    <div key=${l} class=${LEVEL_COLOURS[l]} style=${`--n:${n}`}><b>${n}</b><span>${levelName(l)}</span></div>`)}</div>`;
 }
 
 function Reteach({ idea, client, base }) {
@@ -54,7 +63,7 @@ function Reteach({ idea, client, base }) {
 function Stuck({ board, client, base }) {
   const [open, setOpen] = useState(null);
   return html`
-    <section>
+    <section class="panel">
       <h2>${tr("Where students are stuck", "Students kahan atak rahe hain")}</h2>
       ${!board.stuck.length && html`<p class="muted">${tr("No wrong ideas have shown up yet.", "Abhi tak koi galatfehmi nahi dikhi.")}</p>`}
       <ul class="list stuck">
@@ -82,9 +91,9 @@ function Stuck({ board, client, base }) {
 function Groups({ board }) {
   if (!board.groups.length) return null;
   return html`
-    <section>
+    <section class="panel">
       <h2>${tr("Groups to sit with", "In groups ke saath baithein")}</h2>
-      <ul class="list">${board.groups.map((group) => html`
+      <ul class="list groups">${board.groups.map((group) => html`
         <li key=${group.idea}><b>${group.students.join(", ")}</b><br/>${group.reason}</li>`)}</ul>
     </section>`;
 }
@@ -108,7 +117,7 @@ function Students({ board, client, reload, onError }) {
   const sorted = [...board.students].sort((a, b) => b.help.length - a.help.length);
 
   return html`
-    <section>
+    <section class="panel">
       <h2>${tr("Students", "Students")}</h2>
       ${!board.students.length && html`<p class="muted">${board.class.demo
         ? tr("Demo preview: no real students are connected yet.", "Demo preview: abhi koi real student connected nahi hai.")
@@ -199,21 +208,27 @@ export function Dashboard({ classId, base }) {
 
   return html`
     <div class="screen">
+      <${Says} text=${board.students.length ? tr("Here's how your class is doing.", "Dekhiye, class kaisa kar rahi hai.") : tr("Share the code and I'll welcome them in.", "Code share karein, baaki main sambhal loonga.")}/>
       ${!client && html`<p class="note"><b>${tr("Demo class. These students are made up.", "Demo class. Yeh students banaye hue hain.")}</b></p>`}
       <div class="row spread">
         <h1>${board.class.name}</h1>
-        ${board.class.code && html`<p>${tr("Class code", "Class code")} <b style="font-size:1.5rem;letter-spacing:0.12em">${board.class.code}</b></p>`}
+        ${board.class.code && html`<p class="code-tag">${tr("Class code", "Class code")} <b>${board.class.code}</b></p>`}
       </div>
       ${client && html`<p class="small muted">${tr(`Live AI used today: ${board.ai_used} of ${board.ai_limit}.`, `Aaj live AI: ${board.ai_limit} mein se ${board.ai_used} use.`)}</p>`}
       <${ErrorNote} error=${failed}/>
+      ${client && !board.class.ready && html`
+        <div class="note" style="margin-bottom:1.5rem"><p>${tr("Students can join now, but they see the course only after you approve its map.",
+          "Students abhi join kar sakte hain, par course aapke map approve karne ke baad hi dikhega.")}</p>
+          <p><a class="btn" href=${`${base}/course`}>${tr("Set up the course", "Course set up karein")}</a></p></div>`}
+      <${Levels} students=${board.students}/>
       <div class="columns">
         <${Stuck} board=${board} client=${client} base=${base}/>
         <${Groups} board=${board}/>
       </div>
-      <${ClassMap} board=${board}/>
+      ${board.concepts.length > 0 && html`<${ClassMap} board=${board}/>`}
       <${Students} board=${board} client=${client} reload=${reload} onError=${setFailed}/>
       ${board.reports.length > 0 && html`
-        <section><h2>${tr("Students reported", "Students ne report kiya")}</h2>
+        <section class="panel"><h2>${tr("Students reported", "Students ne report kiya")}</h2>
           <ul class="list">${board.reports.map((r, i) => html`
             <li key=${i}><b>${board.concepts.find((c) => c.id === r.concept)?.name}</b>: ${r.text}</li>`)}</ul></section>`}
       ${client && html`<${Settings} board=${board} client=${client} classId=${classId} onError=${setFailed}/>`}

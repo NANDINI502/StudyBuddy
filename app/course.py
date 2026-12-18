@@ -35,6 +35,12 @@ def builtin():
     }
 
 
+@lru_cache
+def catalog():
+    """Domains, their subjects and topics, for the teacher to choose from."""
+    return json.loads((ROOT.parent / "catalog.json").read_text(encoding="utf-8"))
+
+
 def pick(value: dict, lang: str):
     """A translated field, falling back to whatever language it was written in."""
     return value.get(lang) or value.get("en") or next(iter(value.values()))
@@ -47,6 +53,8 @@ class Course:
     questions: dict[str, dict]
     misconceptions: dict[str, dict]
     hidden: set[str]
+    ready: bool = True  # False until the teacher approves the map
+    title: str = "Neural networks"
 
     def concept(self, concept_id: str) -> dict | None:
         return next((c for c in self.concepts if c["id"] == concept_id), None)
@@ -84,16 +92,19 @@ def load(conn, cls=None) -> Course:
             else:
                 edits[(row.key, row.lang)] = row.body
 
+    ready, title = True, "Neural networks"
     if course_id == BUILTIN:
         data = builtin()
         concepts, bank, wrong = data["concepts"], dict(data["questions"]), data["misconceptions"]
     else:
         concepts, bank, wrong = _custom(conn, cls)
+        row = conn.execute(select(db.courses.c.status, db.courses.c.title).where(db.courses.c.id == course_id)).first()
+        ready, title = bool(row and row.status == "ready"), row.title if row else ""
 
     for (question_id, lang), body in edits.items():
         if question_id in bank:
             bank[question_id] = {**bank[question_id], lang: {**bank[question_id][lang], **body}}
-    return Course(course_id, concepts, bank, wrong, hidden)
+    return Course(course_id, concepts, bank, wrong, hidden, ready, title)
 
 
 def _custom(conn, cls):

@@ -2,7 +2,7 @@ import { html, useState, useEffect, useLoad, tr, getLang } from "../lib.js";
 import { teacherApi } from "../api.js";
 import { ErrorNote, Loading } from "../ui/common.js";
 
-function Propose({ client, onDone }) {
+function Propose({ client, course, onDone }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const submit = async (event) => {
@@ -23,10 +23,10 @@ function Propose({ client, onDone }) {
     <form class="sheet-surface" onSubmit=${submit}>
       <div class="field">
         <label for="topic">${tr("Topic", "Topic")}</label>
-        <input id="topic" name="topic" type="text" minlength="2" maxlength="200" required/>
+        <input id="topic" name="topic" type="text" minlength="2" maxlength="200" required defaultValue=${course?.title ?? ""}/>
       </div>
       <label for="goals">${tr("What should students be able to do at the end?", "Aakhir mein students kya kar paayein?")}</label>
-      <textarea id="goals" name="goals" minlength="2" maxlength="1500" required></textarea>
+      <textarea id="goals" name="goals" minlength="2" maxlength="1500" required defaultValue=${course?.goals ?? ""}/>
       <label for="notes" style="margin-top:1rem">${tr("Your notes (optional)", "Aapke notes (optional)")}</label>
       <textarea id="notes" name="notes" maxlength="60000" style="min-height:12rem"></textarea>
       <div class="field" style="margin-top:1rem">
@@ -52,6 +52,21 @@ function MapEditor({ client, course, summarised, onSaved, onRestart }) {
     needs: concept.needs.includes(other) ? concept.needs.filter((n) => n !== other) : [...concept.needs, other],
   });
   const remove = (id) => setConcepts(concepts.filter((c) => c.id !== id).map((c) => ({ ...c, needs: c.needs.filter((n) => n !== id) })));
+  // Opening the lesson is what writes its questions, so do both from one button.
+  const rewrite = async (id) => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await client.post("/course/rewrite", { concept: id });
+      await client.get(`/lesson/${id}?level=some&lang=${getLang()}`);
+      onSaved();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setSaving(false);
+    }
+  };
   const save = async () => {
     if (saving) return;
     setSaving(true);
@@ -72,7 +87,7 @@ function MapEditor({ client, course, summarised, onSaved, onRestart }) {
       ${course.status === "draft" && html`<p class="note">${tr("This is a draft. Students see it only after you approve it.", "Yeh draft hai. Aapke approve karne ke baad hi students ko dikhega.")}</p>`}
       ${summarised && html`<p class="note">${tr("Your notes were long, so the map was made from a summary of them.", "Notes lambe the, isliye map unke summary se bana.")}</p>`}
       ${course.not_covered.length > 0 && html`<p class="note warn">${tr("Your notes do not cover", "Aapke notes mein yeh nahi hai")}: ${course.not_covered.join(", ")}</p>`}
-      <ol class="list">
+      <ol class="list panel">
         ${concepts.map((concept, index) => html`
           <li key=${concept.id}>
             <div class="field"><label for=${`name-${concept.id}`}>${tr(`Concept ${index + 1}`, `Concept ${index + 1}`)}</label>
@@ -86,7 +101,8 @@ function MapEditor({ client, course, summarised, onSaved, onRestart }) {
                   <label key=${other.id} style="font-weight:400;margin:0;min-height:44px">
                     <input type="checkbox" checked=${concept.needs.includes(other.id)} onChange=${() => toggle(concept, other.id)}/> ${other.name}</label>`)}</div>
               </fieldset>`}
-            ${concept.needs_review && html`<p class="small" style="color:var(--negative-ink)">${tr("Some questions here failed the automatic check. Please look at them.", "Kuch sawal automatic check mein fail hue. Ek baar dekh lein.")}</p>`}
+            ${concept.needs_review && html`<p class="small" style="color:var(--negative-ink)">${tr("Too few questions here passed the automatic check, so students have none yet.", "Yahan bahut kam sawal automatic check mein pass hue, isliye students ke paas abhi sawal nahi hain.")}</p>
+              <p><button type="button" class="btn quiet" disabled=${saving} onClick=${() => rewrite(concept.id)}>${saving ? tr("Writing", "Likh raha hai") : tr("Write the questions again", "Sawal dobara likhwayein")}</button></p>`}
             ${concept.written && !concept.checked && html`<p class="small muted">${tr("Lesson written by AI, not checked yet.", "Lesson AI ne likha, abhi check nahi hua.")}</p>`}
             ${concepts.length > 5 && html`<button type="button" class="btn plain small" onClick=${() => remove(concept.id)}>${tr("Remove this concept", "Yeh concept hatayein")}</button>`}
           </li>`)}
@@ -114,8 +130,8 @@ export function CourseTool({ classId }) {
   return html`
     <div class="screen">
       <h1>${data.course?.title ?? tr("Build your course", "Apna course banayein")}</h1>
-      ${data.course && !restart
+      ${data.course && data.course.status !== "chosen" && !restart
         ? html`<${MapEditor} client=${client} course=${data.course} summarised=${data.summarised} onSaved=${() => reload(true)} onRestart=${restartNow}/>`
-        : html`<${Propose} client=${client} onDone=${(made) => { setRestart(false); set({ course: made, summarised: made.summarised }); }}/>`}
+        : html`<${Propose} client=${client} course=${data.course} onDone=${(made) => { setRestart(false); set({ course: made, summarised: made.summarised }); }}/>`}
     </div>`;
 }

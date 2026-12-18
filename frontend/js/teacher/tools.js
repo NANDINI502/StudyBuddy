@@ -1,6 +1,6 @@
 import { html, useState, useEffect, useLoad, useWhileVisible, tr, getLang } from "../lib.js";
 import { teacherApi } from "../api.js";
-import { ErrorNote, Loading } from "../ui/common.js";
+import { ErrorNote, Loading, Rich } from "../ui/common.js";
 import { Demo, DEMOS } from "../demos/index.js";
 import { levelName } from "../student/placement.js";
 
@@ -47,10 +47,10 @@ function LiveBoard({ client }) {
   const most = Math.max(1, ...live.bars.map((b) => b.count));
   return html`
     <section class="sheet-surface bars" style="margin-bottom:1.5rem">
-      <h2>${live.q}</h2>
+      <h2><${Rich} text=${live.q}/></h2>
       <p class="muted" aria-live="polite">${tr(`${live.answers} of ${data.students.length} have answered.`, `${data.students.length} mein se ${live.answers} ne jawab diya.`)}</p>
       ${live.bars.map((bar, i) => html`
-        <div class="bar" key=${i}>
+        <div class=${`bar ${bar.correct ? "correct" : ""}`} key=${i}>
           <div><b>${"ABCD"[i]}</b> ${bar.text}: ${bar.count}${bar.correct ? `. ${tr("Correct", "Sahi")}` : ""}
             ${bar.idea && html`<span class="small muted"> (${tr("thinks", "soch")}: ${bar.idea})</span>`}</div>
           <div class="track"><span style=${`transform:scaleX(${bar.count / most})`}></span></div>
@@ -92,7 +92,7 @@ function Questions({ client, concept, edit }) {
     <div>
       <${ErrorNote} error=${failed}/>
       ${!data.length && html`<p class="muted">${tr("No questions yet. Open the lesson preview to have them written.", "Abhi koi sawal nahi. Lesson preview kholein to likhe jaayenge.")}</p>`}
-      <ul class="list">
+      <ul class="list panel">
         ${data.map((question) => editing?.id === question.id
           ? html`
             <li key=${question.id}>
@@ -113,7 +113,7 @@ function Questions({ client, concept, edit }) {
             </li>`
           : html`
             <li key=${question.id}>
-              <p><b>${question.q}</b><br/><span class="small muted">${levelName(["new", "some", "strong"][question.tier - 1])}. ${tr("Answer", "Jawab")}: ${question.options[0]}</span></p>
+              <p><b><${Rich} text=${question.q}/></b><br/><span class="small muted">${levelName(["new", "some", "strong"][question.tier - 1])}. ${tr("Answer", "Jawab")}: ${question.options[0]}</span></p>
               <div class="row">
                 ${edit
                   ? html`
@@ -228,7 +228,7 @@ function Sheets({ client, concept }) {
         ${sheet.example && html`<p><b>${tr("Example", "Example")}:</b> ${sheet.example.q}</p>
           <ul>${sheet.example.steps.map((s, i) => html`<li key=${i}>${s}</li>`)}</ul>`}
         <ol>${sheet.questions.map((q, i) => html`
-          <li key=${i}>${q.q}
+          <li key=${i}><${Rich} text=${q.q}/>
             ${q.options
               ? html`<ol type="A">${q.options.map((o, k) => html`<li key=${k}>${o}</li>`)}</ol>`
               : html`<div class="write-line"></div>`}

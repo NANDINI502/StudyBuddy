@@ -5,5 +5,6 @@
 .venv/
 tests/
 shots/
+frontend/design-ref/
 LAYERWISE_PROMPT.md
 scripts/eval_results.json

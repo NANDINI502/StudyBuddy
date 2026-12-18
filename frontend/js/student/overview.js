@@ -1,9 +1,10 @@
 import { html, useState, useEffect, useLoad, useWhileVisible, tr, go, store } from "../lib.js";
 import { api } from "../api.js";
-import { ErrorNote, Loading } from "../ui/common.js";
+import { ErrorNote, Icon, Loading, Rich } from "../ui/common.js";
+import { Says } from "../ui/buddy.js";
 import { NetworkMap } from "../ui/map.js";
 import { Xor } from "../demos/index.js";
-import { levelName } from "./placement.js";
+import { levelName, NotReady } from "./placement.js";
 
 export function MapScreen() {
   const { data, error, loading, reload } = useLoad(() => api.get("/me"), []);
@@ -12,6 +13,7 @@ export function MapScreen() {
 
   if (loading) return html`<${Loading}/>`;
   if (error) return html`<${ErrorNote} error=${error} retry=${reload}/>`;
+  if (!data.ready) return html`<${NotReady} check=${() => reload(true)}/>`;
   if (!data.level) {
     go("#/start");
     return null;
@@ -23,6 +25,7 @@ export function MapScreen() {
 
   return html`
     <div class="screen">
+      <${Says} text=${allDone ? tr("You finished the whole map!", "Aapne poora map khatam kar liya!") : tr("Ready when you are. Pick a circle!", "Main ready hoon. Ek circle chunein!")} mood=${allDone ? "wow" : "happy"}/>
       <div class="next-step">
         <div>
           <h1>${data.class_name ?? tr("Your map", "Aapka map")}</h1>
@@ -53,10 +56,11 @@ export function Progress() {
 
   return html`
     <div class="screen">
+      <${Says} text=${empty ? tr("Your first win will show up here.", "Aapki pehli jeet yahan dikhegi.") : tr("Look how far you've come!", "Dekhiye, kitna seekh liya!")}/>
       <h1>${tr("What you can do now", "Ab aap kya kar sakte hain")}</h1>
       ${empty && html`<p>${tr("Nothing here yet. Start with any circle on the map.", "Abhi yahan kuch nahi hai. Map par kisi bhi circle se shuru karein.")}
         <a href="#/map">${tr("Open the map", "Map kholein")}</a></p>`}
-      ${data.can_do.length > 0 && html`<ul class="abilities">${data.can_do.map((c) => html`<li key=${c.id}>${c.goal}</li>`)}</ul>`}
+      ${data.can_do.length > 0 && html`<ul class="abilities can">${data.can_do.map((c) => html`<li key=${c.id}><${Icon} name="check"/>${c.goal}</li>`)}</ul>`}
       ${section(tr("Working on", "Abhi seekh rahe"), data.working_on, (c) => html`<a href=${`#/learn/${c.id}`}>${c.name}</a>`)}
       ${section(tr("Mix-ups you have cleared up", "Galatfehmiyan jo door hui"), data.fixed, (text) => text)}
       ${section(tr("Worth another look", "Ek baar aur dekhne layak"), data.watch, (text) => text)}
@@ -90,18 +94,19 @@ export function LiveScreen() {
     }
   };
   return html`
-    <div class="screen" key=${live.live_id}>
-      <h2>${live.question.q}</h2>
-      ${live.question.options.map((option, i) => html`
-        <button class="option" key=${i} disabled=${live.answered}
+    <div class="sheet-surface card-in" key=${live.live_id}>
+      ${live.result && html`<${Says} text=${live.result.correct ? tr("Yes! Nailed it.", "Haan! Bilkul sahi pakda.") : tr("Good try. Let's look at why.", "Achhi koshish. Dekhte hain kyun.")} mood=${live.result.correct ? "happy" : "sad"}/>`}
+      <h2><${Rich} text=${live.question.q}/></h2>
+      <div class="choices">${live.question.options.map((option, i) => html`
+        <button class=${`option ${live.result?.yours === i ? (live.result.correct ? "right" : "wrong") : ""}`} key=${i} disabled=${live.answered}
           aria-pressed=${String((live.result ? live.result.yours : choice) === i)} onClick=${() => setChoice(i)}>
-          <b>${"ABCD"[i]}</b><span>${option}</span>
-        </button>`)}
+          <b>${"ABCD"[i]}</b><span><${Rich} text=${option}/></span>
+        </button>`)}</div>
       <div aria-live="polite">
         ${!live.answered && html`<button class="btn" disabled=${choice === null || busy} aria-busy=${String(busy)} onClick=${send}>
           ${busy ? tr("Sending", "Bhej rahe hain") : tr("Send answer", "Jawab bhejein")}</button>`}
         ${live.answered && !live.result && html`<p class="note">${tr("Answer sent. Waiting for your teacher.", "Jawab bhej diya. Teacher ka intezaar.")}</p>`}
-        ${live.result && html`<div class=${`note ${live.result.correct ? "" : "warn"}`}>
+        ${live.result && html`<div class=${`feedback note ${live.result.correct ? "yes" : "warn"}`}>
           <h3>${live.result.correct ? tr("That's right", "Sahi jawab") : tr("Not yet", "Abhi nahi")}</h3><p>${live.result.feedback}</p></div>`}
       </div>
       <${ErrorNote} error=${failed}/>

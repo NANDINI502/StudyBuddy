@@ -11,6 +11,7 @@ GUESS_TYPED = 0.05
 GUESS_AFTER_HINT = 0.50
 MASTERED_AT = 0.95
 MIN_ANSWERS = 3
+MIN_CHOICE_ANSWERS = 5  # when no typed question can be asked, more choices are needed instead
 REVIEW_GAPS = (1, 3, 7, 16)
 
 
@@ -41,6 +42,7 @@ def record(
     typed: bool = False,
     hinted: bool = False,
     ai_graded: bool = False,
+    typed_possible: bool = True,
 ) -> State:
     """Apply one scored answer. `typed` means a number or a rubric-marked short answer."""
     if ai_graded and not correct:
@@ -54,16 +56,16 @@ def record(
         typed_right=state.typed_right or (typed and correct),
         hinted=[*state.hinted, hinted][-2:],
     )
-    if state.mastered_at is None and is_mastered(state):
+    if state.mastered_at is None and is_mastered(state, typed_possible):
         state = replace(state, mastered_at=now, due_at=now + timedelta(days=REVIEW_GAPS[0]))
     return state
 
 
-def is_mastered(state: State) -> bool:
+def is_mastered(state: State, typed_possible: bool = True) -> bool:
     return (
         state.p >= MASTERED_AT
         and state.answers >= MIN_ANSWERS
-        and state.typed_right
+        and (state.typed_right or (not typed_possible and state.answers >= MIN_CHOICE_ANSWERS))
         and not any(state.hinted)
     )
 

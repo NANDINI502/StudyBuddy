@@ -136,7 +136,7 @@ function paint(area, points, net) {
   const marks = points.getContext("2d");
   marks.clearRect(0, 0, 384, 384);
   marks.lineWidth = 3;
-  marks.strokeStyle = "#143a33";
+  marks.strokeStyle = "#fffaf6";
   for (const [x, y, target] of XOR) {
     const px = ((x + 0.25) / 1.5) * 384, py = ((1.25 - y) / 1.5) * 384;
     marks.fillStyle = target ? "#8cc8ff" : "#ffb27a";

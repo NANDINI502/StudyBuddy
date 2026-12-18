@@ -78,6 +78,9 @@ class NewClass(Request):
     name: str = Field(min_length=1, max_length=80)
     lang: Lang = "en"
     custom: bool = False
+    subject: str = Field(default="", max_length=70)
+    topic: str = Field(default="", max_length=120)
+    goals: str = Field(default="", max_length=1500)
 
 
 class LevelChange(Request):
@@ -123,6 +126,10 @@ class MarkChecked(Request):
     concept: str
 
 
+class Rewrite(Request):
+    concept: str = Field(max_length=16)
+
+
 # Shapes the model must return. Strict mode needs every field required and no extras.
 
 
@@ -143,7 +150,13 @@ class MapItem(Out):
     wrong_ideas: list[WrongIdea]
 
 
+class GoalPart(Out):
+    part: str
+    in_notes: bool
+
+
 class ConceptMap(Out):
+    goal_parts: list[GoalPart]
     concepts: list[MapItem]
     not_covered: list[str]
 
@@ -158,7 +171,7 @@ class Lesson(Out):
     example_steps: list[str]
     predict_q: str
     predict_options: list[str]
-    predict_answer: int
+    predict_right: str
     predict_reveal: str
     not_covered: list[str]
 

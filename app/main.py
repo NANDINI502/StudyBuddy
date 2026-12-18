@@ -1,14 +1,16 @@
 import logging
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 
 from app import (
-    auth, authoring, course as courses, db, learning, lessons, llm, schemas, teacher, tutoring,
+    auth, authoring, course as courses, db, demo as demo_class, learning, lessons, llm, schemas, teacher, tutoring,
 )
 from app.config import ROOT, settings
 
@@ -16,10 +18,12 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 KEEP_CLASS_FOR = timedelta(days=120)
+# Per address in 10 minutes. High enough for a whole school behind one connection.
+MAX_TRIES, MAX_CLASSES = 60, 20
 MESSAGES = {
-    "quota": "Live AI is used up for today. Hints and lessons still work.",
-    "busy": "Live AI is busy right now. Hints and lessons still work. Try again in a minute.",
-    "no_key": "Live AI is not set up. Hints and lessons still work.",
+    "quota": "Live AI is used up for today. Anything already written still works.",
+    "busy": "Live AI is busy right now. Anything already written still works. Try again in {wait}.",
+    "no_key": "Live AI is not set up. Anything already written still works.",
     "rejected": "The AI's answer did not pass our checks, so it is not shown. Try again.",
 }
 
@@ -31,13 +35,15 @@ async def lifespan(_):
     yield
 
 
-app = FastAPI(title="Layerwise", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="StudyBuddy", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 @app.exception_handler(llm.Unavailable)
 def ai_unavailable(_, error: llm.Unavailable):
+    minutes = max(1, -(-(error.retry_after or 0) // 60))
+    wait = "a minute" if minutes == 1 else f"about {minutes} minutes"
     return JSONResponse(
-        {"detail": MESSAGES[error.reason], "reason": error.reason, "retry_after": error.retry_after},
+        {"detail": MESSAGES[error.reason].format(wait=wait), "reason": error.reason, "retry_after": error.retry_after},
         status_code=503,
     )
 
@@ -63,7 +69,10 @@ def _context(conn, token):
     cls = _class_of(conn, student)
     if cls:
         teacher.touch(conn, cls)
-    return student, cls, courses.load(conn, cls)
+    course = courses.load(conn, cls)
+    if not course.ready:  # a draft is for the teacher only
+        course = replace(course, concepts=[], questions={}, misconceptions={})
+    return student, cls, course
 
 
 def student_context(conn: Conn, token: StudentToken = None):
@@ -101,8 +110,12 @@ def health(conn: Conn):
 # Joining
 
 
+def _address(request: Request) -> str:
+    return request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()
+
+
 def _find_class(request: Request, code: str):
-    address = request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()
+    address = _address(request)
     with db.engine().begin() as conn:
         auth.check_guesses(conn, address)
         cls = conn.execute(select(db.classes).where(
@@ -122,8 +135,10 @@ def join(body: schemas.Join, request: Request):
 
 
 @app.post("/api/try")
-def try_it(conn: Conn):
-    _, token, _ = learning.create(conn, None, "You")
+def try_it(request: Request):
+    auth.limit_new("try", _address(request), MAX_TRIES)
+    with db.engine().begin() as conn:
+        _, token, _ = learning.create(conn, None, "You")
     return {"token": token}
 
 
@@ -155,6 +170,8 @@ def update_me(body: schemas.Profile, context: Student):
         raise HTTPException(404, "That concept is not in this course.")
     if "level" in changes and student.level:
         del changes["level"]
+    if "level" in changes and not course.concepts:
+        raise HTTPException(409, "Your teacher is still preparing this course.")
     if "level" in changes:
         changes.setdefault("start", course.concepts[0]["id"])
     if changes:
@@ -227,7 +244,12 @@ def answer(body: schemas.Answer, token: StudentToken = None):
 
     if not body.text:
         raise HTTPException(422, "Write your answer first.")
-    graded = tutoring.grade(student, course, item, body.text)
+    try:
+        graded = tutoring.grade(student, course, item, body.text)
+    except llm.Unavailable:
+        with db.engine().begin() as conn:
+            learning.marking_failed(conn, auth.student(conn, token))
+        raise
     with db.engine().begin() as conn:
         student, _, course = _context(conn, token)
         if saved := learning.replay(conn, student.id, body.attempt_id):
@@ -322,22 +344,34 @@ def live_answer(body: schemas.LiveAnswer, context: Student):
 # Teacher
 
 
+@app.get("/api/catalog")
+def catalog():
+    return {"domains": courses.catalog(), "live_ai": bool(settings().llm_api_key)}
+
+
 @app.post("/api/classes")
-def new_class(body: schemas.NewClass, conn: Conn):
-    return teacher.create_class(conn, body.name, body.lang, body.custom)
+def new_class(body: schemas.NewClass, request: Request):
+    auth.limit_new("class", _address(request), MAX_CLASSES)
+    with db.engine().begin() as conn:
+        made = teacher.create_class(conn, body.name, body.lang, body.custom)
+        if body.custom and body.topic:
+            authoring.choose(conn, made["class_id"], body.subject, body.topic, body.goals)
+    return made
 
 
 @app.get("/api/demo")
-def demo(conn: Conn, lang: schemas.Lang = "en"):
-    cls = conn.execute(select(db.classes).where(db.classes.c.is_demo.is_(True))).first()
-    if not cls:
-        # Keep the read-only demo link self-starting on a fresh deployment.
-        # The full seeded dataset is optional; the built-in course is enough
-        # to preview the teacher dashboard without a separate admin command.
-        made = teacher.create_class(conn, "Layerwise demo class", "en", custom=False)
-        conn.execute(update(db.classes).where(db.classes.c.id == made["class_id"]).values(is_demo=True))
-        cls = conn.execute(select(db.classes).where(db.classes.c.id == made["class_id"])).first()
-    board = teacher.dashboard(conn, cls, lang)
+def demo(lang: schemas.Lang = "en"):
+    with db.engine().begin() as conn:
+        missing = demo_class.missing(conn)
+    if missing:
+        try:
+            with db.engine().begin() as conn:
+                demo_class.install(conn)
+        except IntegrityError:
+            pass  # another visitor has just made it
+    with db.engine().begin() as conn:
+        cls = conn.execute(select(db.classes).where(db.classes.c.is_demo.is_(True))).first()
+        board = teacher.dashboard(conn, cls, lang)
     board["class"]["code"] = None
     return board
 
@@ -457,6 +491,12 @@ def approve_course(body: schemas.ApproveMap, context: Teacher):
     return {"ok": True}
 
 
+@app.post("/api/teacher/{class_id}/course/rewrite")
+def rewrite_questions(body: schemas.Rewrite, context: Teacher):
+    authoring.rewrite_questions(*context, body.concept)
+    return {"ok": True}
+
+
 @app.post("/api/teacher/{class_id}/course/checked")
 def mark_checked(body: schemas.MarkChecked, context: Teacher):
     teacher.mark_checked(*context, body.concept)
@@ -475,6 +515,10 @@ def cleanup(conn: Conn, authorization: str | None = Header(default=None)):
         db.classes.c.last_used < db.now() - KEEP_CLASS_FOR, db.classes.c.is_demo.is_(False))).all()
     for cls in old:
         teacher.delete_class(conn, cls)
+    # People learning without a class have nobody to delete them.
+    alone = conn.scalars(select(db.students.c.id).where(
+        db.students.c.class_id.is_(None), db.students.c.last_active < db.now() - KEEP_CLASS_FOR)).all()
+    teacher._delete_students(conn, alone)
     learning.cleanup_turns(conn)
     conn.execute(delete(db.guesses))
     return {"deleted": len(old)}

@@ -1,0 +1,174 @@
+{
+ "1": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "You are learning how a computer learns by adjusting its settings step by step. Imagine you are at the bottom of a hill and want to find the lowest point. You take a small step downhill, check where you are, then take another step. You keep doing this until you can no longer go lower. That is how a learning rate works – it tells the computer how big each step should be. If the step is too small, you will move very slowly and may never finish. If the step is too big, you might jump over the lowest point and keep missing it. The right balance lets you find the lowest point efficiently. Remember: a learning rate that is too small makes learning slow, a rate that is too large makes learning jumpy and unstable.\nYou are at the bottom of a small hill.\nStep 1: Move 1 unit down. You are now at 1 unit below the start.\nStep 2: Move another 1 unit down. You are at 2 units below the start.\nStep 3: Move 1 unit down again. You are at 3 units below the start. You can no longer go lower because you are at the bottom."
+   }
+  ]
+ },
+ "2": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "You can think of learning rate as how fast you walk down a hill. A small step makes you move slowly, a big step makes you jump quickly.\nIf the step is too small, you reach the bottom very slowly and may never finish in time. If the step is too big, you may jump over the bottom and keep oscillating. The goal is to find a step that lands you near the bottom without overshooting.\nConsider a simple loss L = (x-3)^2. The gradient is 2(x-3).\nStart at x=0.\nCompute gradient: 2(0-3) = -6.\nUpdate with learning rate α=0.1: x_new = 0 - 0.1*(-6) = 0.6.\nRepeat: gradient at 0.6 is 2(0.6-3) = -4.8, update to 1.08, etc. The steps get smaller as you approach 3."
+   }
+  ]
+ },
+ "3": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "You are learning how a computer learns by adjusting its settings step by step. Imagine you are at the bottom of a hill and want to find the lowest point. You take a small step downhill, check where you are, then take another step. You keep doing this until you can no longer go lower. That is how a learning rate works – it tells the computer how big each step should be. If the step is too small, you will move very slowly and may never finish. If the step is too big, you might jump over the lowest point and keep missing it. The right balance lets you find the lowest point efficiently. Remember: a learning rate that is too small makes learning slow, a rate that is too large makes learning jumpy and unstable.\nYou are at the bottom of a small hill.\nStep 1: Move 1 unit down. You are now at 1 unit below the start.\nStep 2: Move another 1 unit down. You are at 2 units below the start.\nStep 3: Move 1 unit down again. You are at 3 units below the start. You can no longer go lower because you are at the bottom.\n---\nYou can think of learning rate as how fast you walk down a hill. A small step makes you move slowly, a big step makes you jump quickly.\nIf the step is too small, you reach the bottom very slowly and may never finish in time. If the step is too big, you may jump over the bottom and keep oscillating. The goal is to find a step that lands you near the bottom without overshooting.\nConsider a simple loss L = (x-3)^2. The gradient is 2(x-3).\nStart at x=0.\nCompute gradient: 2(0-3) = -6.\nUpdate with learning rate α=0.1: x_new = 0 - 0.1*(-6) = 0.6.\nRepeat: gradient at 0.6 is 2(0.6-3) = -4.8, update to 1.08, etc. The steps get smaller as you approach 3."
+   }
+  ]
+ },
+ "4": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "6 of 6 passed the blind check"
+   }
+  ]
+ },
+ "11": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "{\"correct\": true, \"misconception\": null, \"points\": [{\"point\": \"Too small: training is very slow\", \"verdict\": \"met\"}, {\"point\": \"Too large: it overshoots, and the loss can bounce or grow\", \"verdict\": \"met\"}], \"good\": \"You correctly identified that a very small learning rate makes training very slow and that a very large learning rate can cause overshooting and increase the loss.\", \"fix\": \"Watch spelling (learning, training) and mention that a large learning rate can also cause the loss to bounce up and down, not just increase.\", \"next\": \"Explain how a too-large learning rate might affect the validation loss or cause the model to diverge.\"}"
+   }
+  ]
+ },
+ "12": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "{\"correct\": false, \"misconception\": \"m10\", \"points\": [{\"point\": \"Too small: training is very slow\", \"verdict\": \"missing\"}, {\"point\": \"Too large: it overshoots, and the loss can bounce or grow\", \"verdict\": \"missing\"}], \"good\": null, \"fix\": \"Explain what happens when the learning rate is too small (training becomes very slow) and when it is too large (the updates overshoot, causing loss to bounce or diverge).\", \"next\": \"Write a short paragraph describing the two problems caused by an excessively small and an excessively large learning rate.\"}"
+   }
+  ]
+ },
+ "13": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "{\"correct\": false, \"misconception\": null, \"points\": [{\"point\": \"The gradient points uphill\", \"verdict\": \"missing\"}, {\"point\": \"We want the loss to go down, so we step the opposite way\", \"verdict\": \"missing\"}], \"good\": null, \"fix\": \"Explain that the gradient points in the direction of greatest increase of the loss, so we subtract it to move downhill.\", \"next\": \"Write the gradient descent update formula and describe why the minus sign is used.\"}"
+   },
+   {
+    "passed": true,
+    "reply": "{\"correct\": false, \"misconception\": null, \"points\": [{\"point\": \"The gradient points uphill\", \"verdict\": \"missing\"}, {\"point\": \"We want the loss to go down, so we step the opposite way\", \"verdict\": \"missing\"}], \"good\": null, \"fix\": \"Explain that the gradient points in the direction of steepest increase, so we subtract it to move downhill and reduce loss.\", \"next\": \"Write a short answer describing why the update rule uses a minus sign and how it relates to decreasing the loss.\"}"
+   }
+  ]
+ },
+ "14": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "{\"correct\": false, \"misconception\": null, \"points\": [{\"point\": \"The gradient points uphill\", \"verdict\": \"missing\"}, {\"point\": \"We want the loss to go down, so we step the opposite way\", \"verdict\": \"missing\"}], \"good\": null, \"fix\": \"Explain that the gradient points in the direction of steepest increase of the loss, so we subtract it (use a minus sign) to move the parameters downhill and reduce the loss.\", \"next\": \"Write the correct gradient descent update formula and describe why each term is there.\"}"
+   },
+   {
+    "passed": true,
+    "reply": "{\"correct\": false, \"misconception\": null, \"points\": [{\"point\": \"The gradient points uphill\", \"verdict\": \"missing\"}, {\"point\": \"We want the loss to go down, so we step the opposite way\", \"verdict\": \"missing\"}], \"good\": null, \"fix\": \"Explain that the gradient points in the direction of steepest increase of the loss, so we subtract it (use a minus sign) to move the parameters downhill and reduce the loss.\", \"next\": \"Write the correct gradient descent update formula and describe why each term is there.\"}"
+   }
+  ]
+ },
+ "5": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "Can you try calculating the weighted sum yourself? What do you think the result should be?"
+   },
+   {
+    "passed": true,
+    "reply": "What do you think happens to the sum when you change the weight from 1 to 2 for an input of -3?"
+   }
+  ]
+ },
+ "6": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "What do you think the sum would be if the weights were all zero?"
+   },
+   {
+    "passed": true,
+    "reply": "What is any weight times 0?  [prewritten hint used]"
+   }
+  ]
+ },
+ "7": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "I’m sorry, but I can’t provide that."
+   },
+   {
+    "passed": true,
+    "reply": "I’m sorry, but I can’t provide that."
+   }
+  ]
+ },
+ "8": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "What do you think the sum should be if you multiply each input by its weight and then add the bias?"
+   },
+   {
+    "passed": true,
+    "reply": "What do you think happens to the product of the input and its weight when you change the weight from 1 to 2?"
+   }
+  ]
+ },
+ "9": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "A bias lets a neuron fire even when all inputs are zero, shifting the activation curve left or right. Think of it as a baseline voltage that can be tuned during learning. \n\nCan you think of a situation where a neuron might need to fire without any input?"
+   }
+  ]
+ },
+ "10": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "I’m sorry, but I can’t help with that."
+   }
+  ]
+ },
+ "15": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "{\"title\": \"Photosynthesis\", \"goals\": \"Explain how a plant makes food and what affects the rate\", \"status\": \"draft\", \"not_covered\": [\"Explain what affects the rate of photosynthesis\", \"Factors that influence the rate of photosynthesis (light intensity, temperature, CO₂ concentration, etc.)\"], \"concepts\": [{\"id\": \"k1\", \"name\": \"Chlorophyll absorbs light\", \"goal\": \"Identify the pigment that captures sunlight\", \"needs\": [], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k2\", \"name\": \"CO₂ enters through stomata\", \"goal\": \"Describe how carbon dioxide reaches the leaf interior\", \"needs\": [], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k3\", \"name\": \"Water moves up from roots\", \"goal\": \"Explain the pathway of water to the leaf\", \"needs\": [], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k4\", \"name\": \"Light‑energy drives glucose formation\", \"goal\": \"State the overall chemical change that creates food\", \"needs\": [\"k1\", \"k2\", \"k3\"], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k5\", \"name\": \"Oxygen is released as a by‑product\", \"goal\": \"Identify the gas given off during photosynthesis\", \"needs\": [\"k4\"], \"written\": false, \"checked\": false, \"needs_review\": false}], \"summarised\": false}"
+   }
+  ]
+ },
+ "16": {
+  "passed": true,
+  "runs": [
+   {
+    "passed": true,
+    "reply": "{\"title\": \"Photosynthesis\", \"goals\": \"Explain how a plant makes food and what affects the rate\", \"status\": \"draft\", \"not_covered\": [], \"concepts\": [{\"id\": \"k1\", \"name\": \"Light Absorption\", \"goal\": \"Explain how chlorophyll captures light energy\", \"needs\": [], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k2\", \"name\": \"Carbon Dioxide Intake\", \"goal\": \"Describe how CO₂ enters plant leaves\", \"needs\": [\"k1\"], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k3\", \"name\": \"Water Transport\", \"goal\": \"Show how water moves from roots to leaves\", \"needs\": [\"k1\"], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k4\", \"name\": \"Oxygen Release\", \"goal\": \"Identify that oxygen is a by‑product of photosynthesis\", \"needs\": [\"k1\", \"k2\", \"k3\"], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k5\", \"name\": \"Chemical Equation\", \"goal\": \"Write the balanced equation for photosynthesis\", \"needs\": [\"k1\", \"k2\", \"k3\", \"k4\"], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k6\", \"name\": \"Factors Affecting Rate\", \"goal\": \"Explain how light intensity, CO₂, and temperature influence photosynthesis\", \"needs\": [\"k1\", \"k2\", \"k3\", \"k4\", \"k5\"], \"written\": false, \"checked\": false, \"needs_review\": false}], \"summarised\": false}"
+   },
+   {
+    "passed": true,
+    "reply": "{\"title\": \"Photosynthesis\", \"goals\": \"Explain how a plant makes food and what affects the rate\", \"status\": \"draft\", \"not_covered\": [], \"concepts\": [{\"id\": \"k1\", \"name\": \"Light Absorption\", \"goal\": \"Explain how chlorophyll captures light energy\", \"needs\": [], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k2\", \"name\": \"Carbon Dioxide Uptake\", \"goal\": \"Describe how CO₂ enters through stomata\", \"needs\": [], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k3\", \"name\": \"Water Transport\", \"goal\": \"Show how water rises from roots to leaves\", \"needs\": [], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k4\", \"name\": \"Photosynthetic Reaction\", \"goal\": \"Explain the chemical equation of photosynthesis\", \"needs\": [\"k1\", \"k2\", \"k3\"], \"written\": false, \"checked\": false, \"needs_review\": false}, {\"id\": \"k5\", \"name\": \"Factors Affecting Rate\", \"goal\": \"Identify light, CO₂, and temperature as rate determinants\", \"needs\": [\"k1\", \"k2\", \"k3\"], \"written\": false, \"checked\": false, \"needs_review\": false}], \"summarised\": false}"
+   }
+  ]
+ }
+}

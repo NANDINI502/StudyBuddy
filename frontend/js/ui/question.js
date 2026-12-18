@@ -1,5 +1,5 @@
-import { html, useState, useEffect, useRef, tr } from "../lib.js";
-import { Icon, ReadAloud } from "./common.js";
+import { html, useState, useRef, tr } from "../lib.js";
+import { Icon, ReadAloud, Rich } from "./common.js";
 
 const LETTERS = "ABCD";
 
@@ -20,24 +20,26 @@ export function Feedback({ result }) {
            `Abhi nahi: yeh is soch se milta hai ki ${result.misconception.name}`)
       : tr("Not yet", "Abhi nahi");
   return html`
-    <div class=${`feedback note ${result.correct ? "" : "warn"}`}>
+    <div class=${`feedback note ${result.correct ? "yes" : "warn"}`}>
       <h3><${Icon} name=${result.correct ? "check" : "again"}/> ${title}</h3>
-      ${result.feedback && html`<p>${result.feedback}</p>`}
+      ${result.feedback && html`<p><${Rich} text=${result.feedback}/></p>`}
       ${result.steps && html`<ol>${result.steps.map((s, i) => html`<li key=${i}>${s}</li>`)}</ol>`}
       ${result.graded && html`<${Marked} graded=${result.graded}/>`}
       ${result.retry && html`<p>${tr("Have another go. This one still counts as practice.", "Ek baar aur try karein.")}</p>`}
     </div>`;
 }
 
+/** Give it a key with the question's id, so each question starts with a clean answer. */
 export function Question({ question, result, busy, onAnswer, onHint, onSolution, solved }) {
   const [choice, setChoice] = useState(null);
+  const [judged, setJudged] = useState(null); // the option the result on screen is about
   const [typed, setTyped] = useState("");
   const form = useRef();
-  useEffect(() => { setChoice(null); setTyped(""); }, [question.id]);
   const closed = (result && !result.retry) || Boolean(solved);
 
   const submit = (event) => {
     event.preventDefault();
+    setJudged(choice);
     if (question.type === "choice" && choice !== null) onAnswer({ choice });
     if (question.type === "number" && typed.trim()) onAnswer({ number: Number(typed.replace(",", ".")) });
     if (question.type === "short" && typed.trim()) onAnswer({ text: typed.trim() });
@@ -46,16 +48,18 @@ export function Question({ question, result, busy, onAnswer, onHint, onSolution,
     : question.type === "number" ? typed.trim() !== "" && !Number.isNaN(Number(typed.replace(",", ".")))
     : typed.trim() !== "";
 
+  const look = (i) => (result && !busy && judged === i && choice === i ? (result.correct ? "right" : "wrong") : "");
+
   return html`
-    <form class="sheet-surface" onSubmit=${submit} ref=${form}>
-      <h2 id="question-text">${question.q}</h2>
+    <form class="sheet-surface card-in" onSubmit=${submit} ref=${form}>
+      <h2 id="question-text"><${Rich} text=${question.q}/></h2>
       <p><${ReadAloud} text=${[question.q, ...(question.options ?? [])].join(". ")}/></p>
       ${question.type === "choice" && html`
-        <div role="group" aria-labelledby="question-text">
+        <div class="choices" role="group" aria-labelledby="question-text">
           ${question.options.map((option, i) => html`
-            <button type="button" class="option" key=${`${question.id}-${i}`} disabled=${closed}
+            <button type="button" class=${`option ${look(i)}`} key=${`${question.id}-${i}`} disabled=${closed}
               aria-pressed=${String(choice === i)} onClick=${() => setChoice(i)}>
-              <b>${LETTERS[i]}</b><span>${option}</span>
+              <b>${LETTERS[i]}</b><span><${Rich} text=${option}/></span>
             </button>`)}
         </div>`}
       ${question.type === "number" && html`

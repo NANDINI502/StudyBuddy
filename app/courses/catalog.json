@@ -1,0 +1,101 @@
+[
+ {"name": {"en": "Computer science and AI", "hi": "Computer science aur AI"}, "subjects": [
+  {"name": {"en": "Machine learning", "hi": "Machine learning"}, "topics": [
+   {"name": "Neural networks", "course": "nn"},
+   {"name": "Decision trees", "goals": {"en": "Read a decision tree, build a small one from data, and say when it overfits.", "hi": "Decision tree padhna, data se chhota tree banana, aur batana ki kab overfit hota hai."}},
+   {"name": "Linear regression", "goals": {"en": "Fit a line to data, read its slope and intercept, and judge the errors.", "hi": "Data par line fit karna, slope aur intercept samajhna, aur errors ko parakhna."}},
+   {"name": "Clustering", "goals": {"en": "Group similar data with k-means and explain how the number of groups changes the result.", "hi": "K-means se milte julte data ke groups banana aur samjhana ki k badalne se kya hota hai."}}
+  ]},
+  {"name": {"en": "Programming", "hi": "Programming"}, "topics": [
+   {"name": "Python basics", "goals": {"en": "Use variables, conditions, loops and functions to write a short program.", "hi": "Variables, conditions, loops aur functions se chhota program likhna."}},
+   {"name": "Loops and conditions", "goals": {"en": "Trace and write loops and conditions, and find a mistake in one.", "hi": "Loops aur conditions ko trace karna, likhna, aur unme galti dhoondhna."}},
+   {"name": "Arrays and lists", "goals": {"en": "Store, read and change items in a list, and loop over it without index mistakes.", "hi": "List mein items rakhna, padhna, badalna, aur bina index ki galti ke loop chalana."}},
+   {"name": "Recursion", "goals": {"en": "Trace a recursive function and write one with a correct base case.", "hi": "Recursive function ko trace karna aur sahi base case ke saath likhna."}}
+  ]},
+  {"name": {"en": "Computer systems", "hi": "Computer systems"}, "topics": [
+   {"name": "Databases and SQL", "goals": {"en": "Design simple tables and write queries that filter, join and group.", "hi": "Simple tables banana aur filter, join, group wali queries likhna."}},
+   {"name": "Computer networks", "goals": {"en": "Explain how data travels from one computer to another and what each layer does.", "hi": "Samjhana ki data ek computer se dusre tak kaise jaata hai aur har layer kya karti hai."}},
+   {"name": "Operating systems", "goals": {"en": "Explain how an operating system shares the processor and memory between programs.", "hi": "Samjhana ki operating system processor aur memory ko programs mein kaise baantta hai."}}
+  ]}
+ ]},
+ {"name": {"en": "Science", "hi": "Science"}, "subjects": [
+  {"name": {"en": "Physics", "hi": "Physics"}, "topics": [
+   {"name": "Laws of motion", "goals": {"en": "Use Newton's three laws to explain and predict how objects move.", "hi": "Newton ke teen laws se cheezon ki motion samjhana aur predict karna."}},
+   {"name": "Electricity and circuits", "goals": {"en": "Work out current, voltage and resistance in series and parallel circuits.", "hi": "Series aur parallel circuits mein current, voltage aur resistance nikaalna."}},
+   {"name": "Light and optics", "goals": {"en": "Predict how light reflects and refracts, and where an image forms.", "hi": "Light ka reflection aur refraction predict karna, aur image kahan banegi batana."}},
+   {"name": "Work, energy and power", "goals": {"en": "Calculate work, energy and power, and follow energy as it changes form.", "hi": "Work, energy aur power nikaalna, aur energy ke badalte roop ko samajhna."}}
+  ]},
+  {"name": {"en": "Chemistry", "hi": "Chemistry"}, "topics": [
+   {"name": "Atomic structure", "goals": {"en": "Describe the parts of an atom and use them to explain elements and isotopes.", "hi": "Atom ke parts batana aur unse elements aur isotopes samjhana."}},
+   {"name": "Chemical reactions", "goals": {"en": "Balance equations and tell the main types of reaction apart.", "hi": "Equations balance karna aur reactions ke main types pehchaanna."}},
+   {"name": "Acids, bases and salts", "goals": {"en": "Tell acids from bases, use the pH scale and predict a neutralisation.", "hi": "Acids aur bases mein farq karna, pH scale use karna aur neutralisation predict karna."}},
+   {"name": "Periodic table", "goals": {"en": "Use an element's position in the table to predict how it behaves.", "hi": "Periodic table mein jagah dekhkar element ka behaviour predict karna."}}
+  ]},
+  {"name": {"en": "Biology", "hi": "Biology"}, "topics": [
+   {"name": "Photosynthesis", "goals": {"en": "Explain how plants make food and what changes the rate.", "hi": "Samjhana ki plants khaana kaise banate hain aur rate kis se badalta hai."}},
+   {"name": "Cell structure", "goals": {"en": "Name the parts of a cell, say what each does, and compare plant and animal cells.", "hi": "Cell ke parts aur unka kaam batana, aur plant aur animal cells compare karna."}},
+   {"name": "Human digestive system", "goals": {"en": "Follow food through the body and explain what each organ does to it.", "hi": "Khaane ka safar body mein samjhana aur har organ ka kaam batana."}},
+   {"name": "Heredity and genetics", "goals": {"en": "Use dominant and recessive genes to predict the traits of offspring.", "hi": "Dominant aur recessive genes se bachchon ke traits predict karna."}}
+  ]}
+ ]},
+ {"name": {"en": "Mathematics", "hi": "Mathematics"}, "subjects": [
+  {"name": {"en": "Algebra", "hi": "Algebra"}, "topics": [
+   {"name": "Linear equations", "goals": {"en": "Solve linear equations in one and two variables and use them in word problems.", "hi": "Ek aur do variables ki linear equations solve karna aur word problems mein use karna."}},
+   {"name": "Quadratic equations", "goals": {"en": "Solve quadratic equations in more than one way and read what the roots mean.", "hi": "Quadratic equations ek se zyada tareekon se solve karna aur roots ka matlab samajhna."}},
+   {"name": "Fractions and percentages", "goals": {"en": "Move between fractions, decimals and percentages and use them in real problems.", "hi": "Fractions, decimals aur percentages ko aapas mein badalna aur asli problems mein use karna."}}
+  ]},
+  {"name": {"en": "Geometry and trigonometry", "hi": "Geometry aur trigonometry"}, "topics": [
+   {"name": "Triangles and similarity", "goals": {"en": "Tell similar from congruent triangles and use similarity to find lengths.", "hi": "Similar aur congruent triangles mein farq karna aur similarity se lengths nikaalna."}},
+   {"name": "Trigonometric ratios", "goals": {"en": "Use sine, cosine and tangent to find heights and distances.", "hi": "Sine, cosine aur tangent se heights aur distances nikaalna."}},
+   {"name": "Circles", "goals": {"en": "Use the angle and tangent properties of circles to solve problems.", "hi": "Circles ki angle aur tangent properties se problems solve karna."}}
+  ]},
+  {"name": {"en": "Statistics and probability", "hi": "Statistics aur probability"}, "topics": [
+   {"name": "Probability", "goals": {"en": "Work out the chance of single and combined events and explain the answer.", "hi": "Single aur combined events ka chance nikaalna aur jawab samjhana."}},
+   {"name": "Mean, median and mode", "goals": {"en": "Find each average and choose the one that describes the data best.", "hi": "Teeno averages nikaalna aur data ke liye sabse sahi chunna."}}
+  ]},
+  {"name": {"en": "Calculus", "hi": "Calculus"}, "topics": [
+   {"name": "Limits", "goals": {"en": "Find limits from graphs and by algebra, and say when one does not exist.", "hi": "Graph aur algebra se limits nikaalna, aur batana ki kab limit exist nahi karti."}},
+   {"name": "Derivatives", "goals": {"en": "Explain a derivative as a rate of change and find it for simple functions.", "hi": "Derivative ko rate of change ki tarah samjhana aur simple functions ka nikaalna."}}
+  ]}
+ ]},
+ {"name": {"en": "Commerce", "hi": "Commerce"}, "subjects": [
+  {"name": {"en": "Economics", "hi": "Economics"}, "topics": [
+   {"name": "Demand and supply", "goals": {"en": "Use demand and supply to predict how price and quantity change.", "hi": "Demand aur supply se price aur quantity ka badlaav predict karna."}},
+   {"name": "Inflation", "goals": {"en": "Explain what causes inflation, how it is measured and who it affects.", "hi": "Samjhana ki inflation kyun hota hai, kaise naapte hain aur kis par asar padta hai."}},
+   {"name": "National income", "goals": {"en": "Explain GDP and related measures and what they leave out.", "hi": "GDP aur usse jude measures samjhana, aur unme kya chhoot jaata hai."}}
+  ]},
+  {"name": {"en": "Accountancy", "hi": "Accountancy"}, "topics": [
+   {"name": "Journal entries", "goals": {"en": "Record everyday transactions with the correct debit and credit.", "hi": "Roz ke transactions ko sahi debit aur credit ke saath likhna."}},
+   {"name": "Balance sheet", "goals": {"en": "Read and prepare a simple balance sheet and explain why it balances.", "hi": "Simple balance sheet padhna aur banana, aur samjhana ki woh balance kyun hoti hai."}}
+  ]},
+  {"name": {"en": "Business and finance", "hi": "Business aur finance"}, "topics": [
+   {"name": "Simple and compound interest", "goals": {"en": "Calculate both kinds of interest and compare them over time.", "hi": "Dono tarah ka interest nikaalna aur samay ke saath compare karna."}},
+   {"name": "Marketing basics", "goals": {"en": "Choose a target customer and plan product, price, place and promotion.", "hi": "Target customer chunna aur product, price, place, promotion plan karna."}}
+  ]}
+ ]},
+ {"name": {"en": "Social science", "hi": "Social science"}, "subjects": [
+  {"name": {"en": "History", "hi": "History"}, "topics": [
+   {"name": "Indian freedom movement", "goals": {"en": "Put the main events in order and explain how each led to the next.", "hi": "Main ghatnaon ko order mein rakhna aur samjhana ki ek se dusri kaise hui."}},
+   {"name": "French Revolution", "goals": {"en": "Explain the causes, main events and effects of the French Revolution.", "hi": "French Revolution ke kaaran, main ghatnayein aur asar samjhana."}},
+   {"name": "Indus Valley civilisation", "goals": {"en": "Describe life in its cities and say what evidence supports each claim.", "hi": "Wahan ke shehron ki zindagi batana aur har baat ka saboot dena."}}
+  ]},
+  {"name": {"en": "Geography", "hi": "Geography"}, "topics": [
+   {"name": "Climate and monsoon", "goals": {"en": "Explain how the monsoon forms and why rainfall differs between places.", "hi": "Samjhana ki monsoon kaise banta hai aur alag jagah baarish alag kyun hoti hai."}},
+   {"name": "Plate tectonics", "goals": {"en": "Use moving plates to explain earthquakes, volcanoes and mountains.", "hi": "Plates ki movement se earthquakes, volcanoes aur mountains samjhana."}}
+  ]},
+  {"name": {"en": "Civics", "hi": "Civics"}, "topics": [
+   {"name": "Indian Constitution", "goals": {"en": "Explain the main features of the Constitution and why each was included.", "hi": "Constitution ki main features samjhana aur batana ki har ek kyun rakhi gayi."}},
+   {"name": "Fundamental rights", "goals": {"en": "Name the fundamental rights and apply them to everyday cases.", "hi": "Fundamental rights batana aur unhe roz ke cases par lagana."}}
+  ]}
+ ]},
+ {"name": {"en": "Language and communication", "hi": "Language aur communication"}, "subjects": [
+  {"name": {"en": "English grammar", "hi": "English grammar"}, "topics": [
+   {"name": "Tenses", "goals": {"en": "Choose the right tense for a situation and correct mistakes in a paragraph.", "hi": "Situation ke hisaab se sahi tense chunna aur paragraph ki galtiyan theek karna."}},
+   {"name": "Active and passive voice", "goals": {"en": "Change sentences between active and passive and say when each works better.", "hi": "Sentences ko active aur passive mein badalna aur batana ki kab kaunsa behtar hai."}}
+  ]},
+  {"name": {"en": "Writing and speaking", "hi": "Likhna aur bolna"}, "topics": [
+   {"name": "Essay writing", "goals": {"en": "Plan and write an essay with a clear point, reasons and an ending.", "hi": "Saaf point, reasons aur ending ke saath essay plan karna aur likhna."}},
+   {"name": "Formal letters and emails", "goals": {"en": "Write a formal letter or email with the right structure and tone.", "hi": "Sahi structure aur tone mein formal letter ya email likhna."}}
+  ]}
+ ]}
+]

@@ -285,20 +285,21 @@ def test_custom_course_from_map_to_lesson(client, fake, monkeypatch):
     url = f"/api/teacher/{made['class_id']}"
     ideas = [{"name": "plants eat soil", "fix": "They make food from light."}]
     fake.replies["ConceptMap"] = [{
+        "goal_parts": [{"part": "making food", "in_notes": True}, {"part": "the rate", "in_notes": False}],
         "concepts": [{"id": f"x{i}", "name": f"Idea {i}", "goal": "Explain it", "wrong_ideas": ideas,
                       "needs": [f"x{i - 1}"] if i else []} for i in range(5)],
         "not_covered": ["respiration"]}]
     proposed = client.post(f"{url}/course", data={"topic": "Photosynthesis", "goals": "Explain it",
                                                   "notes": "Leaves use light."}, headers=headers).json()
     assert [c["id"] for c in proposed["concepts"]] == ["k1", "k2", "k3", "k4", "k5"]
-    assert proposed["not_covered"] == ["respiration"]
+    assert proposed["not_covered"] == ["the rate", "respiration"]
     approved = client.put(f"{url}/course", headers=headers, json={
         "concepts": [{k: c[k] for k in ("id", "name", "goal", "needs")} for c in proposed["concepts"]]})
     assert approved.status_code == 200, approved.text
 
     fake.replies["Lesson"] = [{
         "cards": ["Leaves make food."], "example_setup": "A leaf.", "example_steps": ["Light falls."],
-        "predict_q": "Dark?", "predict_options": ["a", "b", "c"], "predict_answer": 0,
+        "predict_q": "Dark?", "predict_options": ["a", "b", "c"], "predict_right": "a",
         "predict_reveal": "No food.", "not_covered": []}]
     questions = [{"tier": t, "q": f"Question {n}?", "options": ["w", "x", "y", "z"], "answer": 1,
                   "tags": ["k1-1", None, None, None], "feedback": ["no", None, "no", "no"],
@@ -319,5 +320,197 @@ def test_custom_course_from_map_to_lesson(client, fake, monkeypatch):
     solver = next(c for c in fake.calls if c[1] == "Solutions")
     writer = next(c for c in fake.calls if c[1] == "QuestionSet")
     assert solver[0] != writer[0], "a different model checks"
+    for call in fake.calls:
+        assert call[1] not in ("Lesson", "QuestionSet") or "Course: Photosynthesis" in call[2]
     client.post(f"{url}/course/checked", json={"concept": "k1"}, headers=headers)
     assert client.get("/api/lesson/k1", headers=student).json()["checked"]
+
+
+# Topics, drafts and limits
+
+
+def custom_class(client, *, shorts=True, status="ready"):
+    """A small teacher-made course, written straight to the database."""
+    made = client.post("/api/classes", json={
+        "name": "Bio", "custom": True, "subject": "Biology", "topic": "Photosynthesis", "goals": "Explain it"}).json()
+    with db.engine().begin() as conn:
+        course_id = conn.scalar(select(db.classes.c.course_id).where(db.classes.c.id == made["class_id"]))
+        conn.execute(db.courses.update().where(db.courses.c.id == course_id).values(status=status))
+        conn.execute(db.concepts.insert().values(course_id=course_id, id="k1", position=0, name="Light",
+                                                 goal="Explain it", needs=[], wrong_ideas=[]))
+        bodies = [{"type": "choice", "tier": 1 + n % 3, "tags": [None] * 3, "en": {
+            "q": f"Q{n}?", "right": "a", "why": "so", "wrong": [["b", "no"], ["c", "no"], ["d", "no"]],
+            "hints": ["h"]}} for n in range(6)]
+        if shorts:
+            bodies.append({"type": "short", "tier": 2, "en": {"q": "Why?", "rubric": ["light", "sugar"]}})
+        for n, body in enumerate(bodies):
+            conn.execute(db.questions.insert().values(id=f"ai-{n}", class_id=made["class_id"], concept="k1",
+                                                      lang="en", body=body, status="ok"))
+    joined = client.post("/api/join", json={"code": made["code"], "nickname": "Ravi"}).json()
+    from conftest import Student
+    return made, Student(client, joined["token"])
+
+
+def test_catalog_is_complete_and_starts_the_course_form(client):
+    domains = client.get("/api/catalog").json()["domains"]
+    topics = [t for d in domains for s in d["subjects"] for t in s["topics"]]
+    assert len(domains) >= 5 and sum(t.get("course") == "nn" for t in topics) == 1
+    for topic in topics:
+        assert topic.get("course") or (topic["goals"]["en"] and topic["goals"]["hi"])
+    made = client.post("/api/classes", json={
+        "name": "H", "custom": True, "subject": "History", "topic": "French Revolution", "goals": "Explain why"}).json()
+    draft = client.get(f"/api/teacher/{made['class_id']}/course",
+                       headers={"X-Teacher-Token": made["teacher_token"]}).json()["course"]
+    assert (draft["title"], draft["goals"], draft["status"]) == (
+        "History: French Revolution", "Explain why", "chosen")
+
+
+def test_students_do_not_see_a_draft(client):
+    made, student = custom_class(client, status="draft")
+    me = student.get("/api/me").json()
+    assert me["concepts"] == [] and not me["ready"]
+    assert student.get("/api/placement").json()["waiting"]
+    assert student.get("/api/lesson/k1").status_code == 404
+    assert student.get("/api/question/k1?phase=try").status_code == 404
+    assert client.patch("/api/me", json={"level": "new"}, headers=student.headers).status_code == 409
+    teacher = client.get(f"/api/teacher/{made['class_id']}", headers={"X-Teacher-Token": made["teacher_token"]})
+    assert len(teacher.json()["concepts"]) == 1
+    with db.engine().begin() as conn:
+        conn.execute(db.courses.update().values(status="ready"))
+    assert len(student.get("/api/me").json()["concepts"]) == 1
+
+
+def pass_checks(student, most=8):
+    for n in range(1, most + 1):
+        question = student.question("k1", "check")
+        assert question["type"] == "choice"
+        if student.answer(question)["just_mastered"]:
+            return n
+
+
+def test_custom_course_can_be_finished_when_the_quota_is_gone(client, monkeypatch):
+    from app import quota
+    _, student = custom_class(client)
+    student.answer(student.question("k1", "check"))
+    assert student.question("k1", "check")["type"] == "short"
+    monkeypatch.setattr(quota, "left", lambda *a, **k: 0)
+    assert pass_checks(student) == 4, "five choices in all, more than the usual three answers"
+
+
+def test_failed_marking_does_not_trap_the_student(client, monkeypatch):
+    _, student = custom_class(client)
+    student.answer(student.question("k1", "check"))
+    short = student.question("k1", "check")
+    failed = student.post("/api/answer", {"attempt_id": "s1", "question_id": short["id"], "text": "light"})
+    assert failed.status_code == 503
+    assert pass_checks(student)
+
+
+def test_a_course_without_written_questions_can_be_finished(client):
+    _, student = custom_class(client, shorts=False)
+    assert pass_checks(student) == 5
+
+
+def test_visitors_without_a_class_share_one_allowance(client, fake, monkeypatch):
+    from app import config
+    monkeypatch.setenv("LIVE_AI_PER_CLASS_PER_DAY", "2")
+    config.settings.cache_clear()
+    fake.replies["TutorReply"] = [tutor_reply("What do you think?")]
+    statuses = []
+    for _ in range(3):
+        headers = {"X-Student-Token": client.post("/api/try").json()["token"]}
+        statuses.append(client.post("/api/tutor", json={"concept": "c2", "message": "help"}, headers=headers).status_code)
+    assert statuses == [200, 200, 503]
+
+
+def test_new_starts_are_limited_and_old_ones_removed(client):
+    statuses = [client.post("/api/try").status_code for _ in range(62)]
+    assert statuses[0] == 200 and statuses[-1] == 429
+    statuses = [client.post("/api/classes", json={"name": "x"}).status_code for _ in range(22)]
+    assert statuses[0] == 200 and statuses[-1] == 429
+    from datetime import timedelta
+    with db.engine().begin() as conn:
+        one = conn.scalar(select(db.students.c.id).limit(1))
+        conn.execute(db.students.update().where(db.students.c.id != one).values(
+            last_active=db.now() - timedelta(days=121)))
+    client.get("/api/cron/cleanup", headers={"Authorization": "Bearer cron-test"})
+    with db.engine().begin() as conn:
+        assert conn.scalars(select(db.students.c.id)).all() == [one]
+
+
+def test_demo_class_fills_itself_once(client):
+    first, second = client.get("/api/demo").json(), client.get("/api/demo").json()
+    assert len(first["students"]) == 24 and first["stuck"] and first["class"]["code"] is None
+    assert [s["id"] for s in first["students"]] == [s["id"] for s in second["students"]]
+
+
+def test_an_empty_demo_class_is_replaced(client, classroom):
+    with db.engine().begin() as conn:
+        conn.execute(db.classes.update().values(is_demo=True))
+    assert len(client.get("/api/demo").json()["students"]) == 24
+
+
+def test_a_new_map_never_inherits_old_progress(client, fake):
+    made, student = custom_class(client, shorts=False)
+    assert pass_checks(student)
+    fake.replies["ConceptMap"] = [{"goal_parts": [], "not_covered": [], "concepts": [
+        {"id": f"x{i}", "name": f"Idea {i}", "goal": "Explain", "needs": [], "wrong_ideas": []} for i in range(5)]}]
+    headers = {"X-Teacher-Token": made["teacher_token"]}
+    url = f"/api/teacher/{made['class_id']}"
+    proposed = client.post(f"{url}/course", data={"topic": "New", "goals": "New"}, headers=headers).json()
+    assert [c["id"] for c in proposed["concepts"]] == ["k2", "k3", "k4", "k5", "k6"]
+    assert client.get(url, headers=headers).json()["students"][0]["mastered"] == 0
+
+
+def test_code_and_prices_are_allowed_outside_the_built_in_course():
+    for text in ("Write x = 5 to store it.", "It costs $5."):
+        assert checks.lesson_problems([text], "new")
+        assert not checks.lesson_problems([text], "new", any_subject=True)
+    assert checks.lesson_problems([r"Use \frac{a}{b}."], "new", any_subject=True)
+
+
+def test_a_broken_shape_gets_one_more_try(database, monkeypatch):
+    import httpx
+    from openai import BadRequestError
+
+    from app import schemas
+    tried = []
+
+    def broken_once(model, *args):
+        tried.append(model)
+        if len(tried) == 1:
+            request = httpx.Request("POST", "http://x")
+            raise BadRequestError("bad", response=httpx.Response(400, request=request),
+                                  body={"code": "json_validate_failed"})
+        return '{"summary": "ok"}', 1, 1
+
+    monkeypatch.setattr(llm, "_send", broken_once)
+    result, _ = llm.run("lesson", "write", "s", "u", schemas.Summary, class_id=None)
+    assert result.summary == "ok" and len(tried) == 2 and tried[0] == tried[1]
+
+
+def test_score_bands_are_not_a_rubric():
+    assert checks.rubric_is_sound(["names the taxes", "names the debt"])
+    assert not checks.rubric_is_sound(["0-1 points: one cause", "2 points: two causes"])
+
+
+def test_failed_questions_can_be_written_again(client):
+    made, student = custom_class(client)
+    headers = {"X-Teacher-Token": made["teacher_token"]}
+    url = f"/api/teacher/{made['class_id']}/course"
+    assert client.post(f"{url}/rewrite", json={"concept": "k1"}, headers=headers).status_code == 409
+    with db.engine().begin() as conn:
+        conn.execute(db.questions.update().values(status="review"))
+        lessons.put(conn, made["class_id"], "k1", "questions", "set", "en", {"passed": 0, "status": "review"})
+    assert client.get(url, headers=headers).json()["course"]["concepts"][0]["needs_review"]
+    assert client.post(f"{url}/rewrite", json={"concept": "k1"}, headers=student.headers).status_code == 403
+    assert client.post(f"{url}/rewrite", json={"concept": "k1"}, headers=headers).status_code == 200
+    with db.engine().begin() as conn:
+        assert conn.scalar(select(func.count()).select_from(db.questions)) == 0
+        assert lessons.stored(conn, made["class_id"], "k1", "questions", "set", "en") is None
+
+
+def test_lessons_are_never_written_by_the_smaller_model():
+    from app.config import settings
+    assert llm.models_for("author") == [settings().model_write]
+    assert settings().model_chat not in llm.models_for("lesson")

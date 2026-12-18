@@ -107,7 +107,7 @@ def overview(conn, student, course: Course, cls) -> dict:
     return {
         "nickname": student.nickname, "lang": lang, "interest": student.interest,
         "level": student.level, "start": student.start,
-        "class_name": cls.name if cls else None, "builtin": course.id == BUILTIN,
+        "class_name": cls.name if cls else None, "ready": course.ready, "builtin": course.id == BUILTIN,
         "concepts": concepts, "next": _next_step(course, student, found),
         "ai_left": left if left <= LOW_AI else None,
     }
@@ -150,6 +150,8 @@ def present(question: dict, student, lang: str) -> dict:
 
 
 def placement_state(conn, student, course: Course) -> dict:
+    if not course.concepts:
+        return {"done": False, "waiting": True}
     rows = _placement_rows(conn, student.id)
     if student.level:
         right = sum(r.correct for r in rows)
@@ -225,6 +227,21 @@ def _count(conn, student_id, concept_id, phase=None) -> int:
     return conn.scalar(select(func.count()).select_from(db.attempts).where(*where))
 
 
+def _can_write(conn, student, concept_id: str) -> bool:
+    """Whether a written answer could be marked now. If not, it must not block the student."""
+    if student.rounds.get(concept_id, {}).get("no_ai"):
+        return False
+    return quota.left(conn, class_id=student.class_id, student_id=student.id) > 0
+
+
+def marking_failed(conn, student):
+    """Live AI could not mark a written answer, so this round goes on without written questions."""
+    if student.open:
+        concept_id = student.open["concept"]
+        tally = {**student.rounds.get(concept_id, {}), "no_ai": True}
+        _save(conn, student, rounds={**student.rounds, concept_id: tally})
+
+
 def _choose(conn, student, course: Course, concept_id: str, phase: str) -> dict | None:
     done = _count(conn, student.id, concept_id, phase)
     base = {"new": 1, "some": 2, "strong": 3}[level_for(student, concept_id)]
@@ -243,7 +260,7 @@ def _choose(conn, student, course: Course, concept_id: str, phase: str) -> dict 
             seed = int(_hash(student.id, concept_id, phase, _count(conn, student.id, concept_id))[:8], 16)
             return course.question(f"num:{kinds[done % len(kinds)]}:{seed}")
         shorts = course.bank(concept_id, "short")
-        if shorts and phase != "try":
+        if shorts and phase != "try" and _can_write(conn, student, concept_id):
             return min(shorts, key=lambda q: _hash(student.id, done, q["id"]))
 
     seen = dict(conn.execute(
@@ -277,6 +294,8 @@ def next_question(conn, student, course: Course, concept_id: str, phase: str) ->
     if current and current["concept"] == concept_id and current["phase"] == phase:
         question = course.question(current["qid"])
         if current["qid"] in course.hidden:
+            question = None
+        elif question and question["type"] == "short" and not _can_write(conn, student, concept_id):
             question = None
     if not question:
         question = _choose(conn, student, course, concept_id, phase)
@@ -369,12 +388,14 @@ def record(conn, student, course: Course, question, attempt_id: str, *, correct,
         db.mastery.c.student_id == student.id, db.mastery.c.concept == concept_id)).first()
     failed_checks, streak = (row.failed_checks, row.wrong_streak) if row else (0, 0)
 
+    typed_possible = bool(course.number_kinds(concept_id)) or (
+        bool(course.bank(concept_id, "short")) and _can_write(conn, student, concept_id))
     if scored:
         if phase == "review" and mastery.status(state, moment) == "review":
             state = mastery.review(state, correct=correct, typed=typed, now=moment)
         else:
             state = mastery.record(state, correct=correct, typed=typed, hinted=current["hints"] > 0,
-                                   ai_graded=ai_graded, now=moment)
+                                   ai_graded=ai_graded, typed_possible=typed_possible, now=moment)
         streak = 0 if correct else streak + 1
 
     changes = {"last_active": moment}
@@ -383,8 +404,8 @@ def record(conn, student, course: Course, question, attempt_id: str, *, correct,
     just_mastered = not was_mastered and state.mastered_at is not None
 
     if phase == "check" and scored:
-        tally = rounds.get(concept_id, {"asked": 0, "wrong": 0})
-        tally = {"asked": tally["asked"] + 1, "wrong": tally["wrong"] + (not correct)}
+        tally = rounds.get(concept_id, {})
+        tally = {**tally, "asked": tally.get("asked", 0) + 1, "wrong": tally.get("wrong", 0) + (not correct)}
         rounds[concept_id] = tally
         if state.mastered_at:
             outcome = "passed"
@@ -397,6 +418,9 @@ def record(conn, student, course: Course, question, attempt_id: str, *, correct,
                 bridge = True
         if outcome:
             del rounds[concept_id]
+
+    if phase == "review":
+        rounds.pop(concept_id, None)
 
     if just_mastered and state.answers == mastery.MIN_ANSWERS and not student.forced:
         higher = _level_step(level_for(student, concept_id), 1)

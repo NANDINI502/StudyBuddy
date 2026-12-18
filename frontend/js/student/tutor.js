@@ -1,5 +1,7 @@
 import { html, useState, useEffect, useRef, tr } from "../lib.js";
 import { api } from "../api.js";
+import { Hop, Rich } from "../ui/common.js";
+import { Face } from "../ui/buddy.js";
 
 export function Tutor({ concept, onClose }) {
   const [turns, setTurns] = useState([]);
@@ -37,7 +39,7 @@ export function Tutor({ concept, onClose }) {
   return html`
     <aside class="ask" role="dialog" aria-labelledby="ask-title">
       <header>
-        <h2 id="ask-title">${tr("Ask", "Poochhein")}</h2>
+        <${Face}/><h2 id="ask-title">${tr("Ask", "Poochhein")}</h2>
         <button class="btn quiet" onClick=${onClose}>${tr("Close", "Band karein")}</button>
       </header>
       <div class="thread" ref=${thread} aria-live="polite">
@@ -45,10 +47,10 @@ export function Tutor({ concept, onClose }) {
           "Is idea ke baare mein poochhein. Poora jawab nahi, sochne mein madad milegi.")}</p>`}
         ${turns.map((turn, i) => html`
           <div key=${i} class=${`turn ${turn.mine ? "mine" : ""}`}>
-            ${turn.text}
+            ${turn.mine ? turn.text : html`<${Rich} text=${turn.text}/>`}
             ${turn.ai && html`<div class="small muted">${tr("Written by AI", "AI ne likha")}</div>`}
           </div>`)}
-        ${busy && html`<p class="muted">${tr("Thinking", "Soch raha hai")}</p>`}
+        ${busy && html`<div class="turn"><${Hop}/><span class="sr-only">${tr("Thinking", "Soch raha hai")}</span></div>`}
       </div>
       <form onSubmit=${send}>
         <input ref=${input} type="text" maxlength="500" aria-label=${tr("Your question", "Aapka sawal")} value=${text} onInput=${(e) => setText(e.target.value)}/>

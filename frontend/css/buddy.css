@@ -1,0 +1,76 @@
+/* Buddy, the clay mascot. Big on the home page, small as the companion on every other screen. */
+.buddy {
+  position: relative; display: block; aspect-ratio: 1;
+  border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
+  background: radial-gradient(circle at 34% 28%, #ffb27a 0, #ff8a3d 38%, #f26a1f 75%, #d9530f 100%);
+  box-shadow: inset -12px -18px 30px rgb(140 40 0 / 0.32), inset 10px 12px 24px rgb(255 220 190 / 0.55), 0 24px 40px -18px rgb(200 80 20 / 0.55);
+  animation: squish 3.4s ease-in-out infinite;
+}
+@keyframes squish {
+  0%, 100% { border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%; transform: translateY(0); }
+  50% { border-radius: 48% 52% 50% 44% / 50% 58% 42% 50%; transform: translateY(-5%); }
+}
+.eyes { position: absolute; left: 50%; top: 38%; translate: -50% 0; display: flex; gap: 14%; width: 58%; justify-content: center; transition: top 350ms var(--spring); }
+.eye { width: 36%; aspect-ratio: 1; border-radius: 50%; background: #fff; position: relative; box-shadow: inset 0 -4px 8px rgb(0 0 0 / 0.1); animation: blink 5.5s infinite; transition: border-radius 300ms; }
+@keyframes blink { 0%, 46%, 50%, 100% { scale: 1 1; } 48% { scale: 1 0.08; } }
+.pupil { position: absolute; left: 50%; top: 50%; width: 48%; aspect-ratio: 1; border-radius: 50%; background: #2a160d; translate: -50% -50%; transition: transform 180ms ease-out; }
+.pupil::after { content: ""; position: absolute; width: 32%; aspect-ratio: 1; border-radius: 50%; background: #fff; top: 16%; left: 18%; }
+.mouth { position: absolute; left: 50%; top: 63%; translate: -50% 0; width: 20%; height: 9%; border-radius: 0 0 99px 99px; background: #5a1f05; overflow: hidden; transition: all 350ms var(--spring); }
+.mouth::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -30%; height: 60%; border-radius: 50%; background: #ff6f7d; }
+.cheek { position: absolute; top: 57%; width: 13%; height: 6%; border-radius: 50%; background: #ff5e6c; opacity: 0.45; filter: blur(2px); transition: opacity 300ms; }
+.cheek.l { left: 16%; }
+.cheek.r { right: 16%; }
+
+.buddy.happy .mouth { width: 28%; height: 14%; }
+.buddy.happy .cheek { opacity: 0.8; }
+.buddy.happy .eye { border-radius: 50% 50% 42% 42% / 62% 62% 38% 38%; }
+.buddy.sad .mouth { top: 67%; height: 6%; width: 16%; border-radius: 99px 99px 0 0; }
+.buddy.sad .eyes { top: 41%; }
+.buddy.think .mouth { width: 9%; height: 7%; border-radius: 50%; left: 57%; }
+.buddy.wow .mouth { width: 13%; height: 14%; border-radius: 50%; }
+.buddy:is(.sad, .think, .wow) .mouth::after { display: none; }
+.buddy:is(.wow, .happy) { animation: jump 700ms var(--spring), squish 3.4s 700ms ease-in-out infinite; }
+.buddy.sad { animation: droop 1s ease, squish 3.4s 1s ease-in-out infinite; }
+@keyframes jump { 30% { transform: translateY(-22%) scale(1.04, 0.96); } 60% { transform: translateY(0) scale(0.96, 1.04); } }
+@keyframes droop { 40% { transform: translateY(6%) scale(1.05, 0.93); } }
+
+.bubble {
+  max-width: 300px; padding: 0.85rem 1.25rem; border-radius: 24px 24px 24px 8px;
+  background: var(--surface); color: var(--text); font: 600 1.0625rem/1.35 var(--head);
+  box-shadow: var(--lift); animation: pop 550ms var(--spring) backwards;
+}
+@keyframes pop { from { opacity: 0; transform: scale(0.6) translateY(10px); } }
+
+/* The companion. Only Buddy takes clicks, so his bubble never blocks a button under it. */
+.pal { position: fixed; z-index: 20; right: 20px; bottom: 20px; display: flex; align-items: end; gap: 6px; pointer-events: none; }
+.pal-buddy { width: 92px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; pointer-events: auto; }
+.pal-buddy:focus-visible { border-radius: 50%; }
+.pal .bubble { margin-bottom: 70px; border-radius: 24px 24px 8px 24px; font-size: 1rem; max-width: min(300px, 64vw); }
+.pal .bubble.leaving { animation: unpop 300ms ease-in forwards; }
+@keyframes unpop { to { opacity: 0; transform: scale(0.8) translateY(8px); } }
+
+.stage { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; justify-self: center; }
+.stage .buddy { position: absolute; inset: 14%; box-shadow: inset -20px -30px 50px rgb(140 40 0 / 0.35), inset 18px 22px 40px rgb(255 220 190 / 0.6), 0 40px 60px -20px rgb(200 80 20 / 0.5); }
+.stage .bubble { position: absolute; right: 0; top: 4%; z-index: 1; }
+.orb { position: absolute; border-radius: 50%; box-shadow: inset -8px -10px 18px rgb(0 0 0 / 0.12), inset 6px 8px 14px rgb(255 255 255 / 0.6); animation: bob 4s ease-in-out infinite; }
+.o1 { width: 70px; height: 70px; left: 2%; top: 20%; background: var(--mint); }
+.o2 { width: 44px; height: 44px; right: 6%; bottom: 16%; background: var(--sky); animation-delay: -1.5s; }
+.o3 { width: 56px; height: 56px; left: 10%; bottom: 6%; background: var(--butter); animation-delay: -2.6s; }
+@keyframes bob { 50% { transform: translateY(-18px) rotate(10deg); } }
+
+/* The small face in the logo and the Ask panel */
+.face { position: relative; flex: none; display: block; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #ffb27a, #ff8a3d 40%, #e0601a); box-shadow: inset -4px -6px 10px rgb(140 40 0 / 0.3); transition: transform 500ms var(--spring); }
+.face i { position: absolute; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: inset 2px 2px 0 1px #2a160d; animation: blink 6s infinite; }
+.face i:first-child { left: 9px; }
+.face i:last-child { right: 9px; }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+.confetti i { position: absolute; top: -30px; border-radius: 50%; box-shadow: var(--clay); animation: fall linear forwards; }
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(540deg); } }
+
+@media (max-width: 640px) {
+  .pal { right: 12px; bottom: 12px; }
+  .pal-buddy { width: 66px; }
+  .pal .bubble { margin-bottom: 56px; font-size: 0.9375rem; }
+}
+@media print { .pal, .confetti { display: none !important; } }

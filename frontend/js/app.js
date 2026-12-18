@@ -1,6 +1,7 @@
 import { html, render, useState, useEffect, useWhileVisible, tr, store, getLang, setLang, go } from "./lib.js";
 import { api, flushUnsent, teacherApi } from "./api.js";
 import { Header } from "./ui/common.js";
+import { Pal } from "./ui/buddy.js";
 import { Home, Join } from "./student/home.js";
 import { Placement } from "./student/placement.js";
 import { MapScreen, Progress, LiveScreen, Finale } from "./student/overview.js";
@@ -25,10 +26,10 @@ function useRoute() {
   return parts;
 }
 
-/** A student's language is saved with them, so questions come back in it. */
+/** A student's language is saved with them first, so whatever loads next already comes back in it. */
 async function saveLanguage(lang) {
   if (store.get("student")) await api.patch("/me", { lang }).catch(() => {});
-  window.dispatchEvent(new Event("langchange"));
+  setLang(lang);
 }
 
 function useLiveQuestion(active) {
@@ -41,6 +42,19 @@ function useLiveQuestion(active) {
 
 const STUDENT_PAGES = ["start", "map", "learn", "progress", "live", "xor"];
 
+const TIPS = () => ({
+  start: [tr("Be honest. Starting easy is totally fine.", "Sach sach batayein. Aasaan se shuru karna bilkul theek hai.")],
+  map: [tr("You can open any circle, in any order.", "Koi bhi circle khol sakte hain, kisi bhi order mein."),
+    tr("Come back tomorrow and try again. It sticks better.", "Kal phir aana. Aise zyada yaad rehta hai.")],
+  learn: [tr("Stuck? Try another explanation, or ask me.", "Atak gaye? Dusri explanation dekhein, ya mujhse poochhein."),
+    tr("Try saying the idea out loud in your own words.", "Idea ko apne shabdon mein bol kar dekhein."),
+    tr("Read every option before you pick.", "Chunne se pehle har option padhein.")],
+  other: [tr("Mistakes show you exactly what to practise next.", "Galtiyan batati hain ki aage kya practice karna hai.")],
+  teacher: [tr("Two wrong answers with the same idea behind them are worth a minute of class time.", "Ek hi soch wale do galat jawab dikhein to class mein ek minute dena banta hai."),
+    tr("A live question is a quick way to see what everyone thinks.", "Live question se jaldi pata chalta hai ki sab kya soch rahe hain.")],
+  visitor: [tr("Hi! I'm right here if you need me.", "Hi! Zaroorat ho to main yahin hoon.")],
+});
+
 function StudentArea({ page, arg }) {
   const [waiting, setWaiting] = useState(false);
   const live = useLiveQuestion(page === "map" || page === "learn");
@@ -50,7 +64,7 @@ function StudentArea({ page, arg }) {
   return html`
     ${waiting && html`<p class="banner" role="status">${tr("Saved on this device. Sending when you are back online.",
       "Is device par save hai. Online aate hi bhej denge.")}</p>`}
-    <${Header} home="#/" links=${page === "start" ? [] : links} current=${`#/${page}`} onLang=${saveLanguage}/>
+    <${Header} home="#/" links=${page === "start" ? [] : links} current=${`#/${page}`} step=${1} onLang=${saveLanguage}/>
     <main id="main" class=${page === "map" ? "" : "narrow"} key=${getLang()}>
       ${live && !live.answered && html`<p class="note"><b>${tr("Your teacher asked a question.", "Teacher ne ek sawal poochha hai.")}</b>
         ${" "}<a href="#/live">${tr("Answer it", "Jawab dein")}</a></p>`}
@@ -60,7 +74,8 @@ function StudentArea({ page, arg }) {
       ${page === "progress" && html`<${Progress}/>`}
       ${page === "live" && html`<${LiveScreen}/>`}
       ${page === "xor" && html`<${Finale}/>`}
-    </main>`;
+    </main>
+    <${Pal} tips=${TIPS()[page] ?? TIPS().other}/>`;
 }
 
 function TeacherArea({ classId, token, page, arg }) {
@@ -91,7 +106,8 @@ function TeacherArea({ classId, token, page, arg }) {
       ${page === "content" && html`<${ContentTool} classId=${classId}/>`}
       ${page === "worksheets" && html`<${WorksheetTool} classId=${classId}/>`}
       ${page === "course" && html`<${CourseTool} classId=${classId}/>`}
-    </main>`;
+    </main>
+    <${Pal} tips=${TIPS().teacher}/>`;
 }
 
 function App() {
@@ -104,13 +120,14 @@ function App() {
     return html`<${StudentArea} page=${page} arg=${a}/>`;
   }
   return html`
-    <${Header} onLang=${saveLanguage}/>
+    <${Header} step=${["teach", "demo"].includes(page) ? undefined : 0} onLang=${saveLanguage}/>
     <main id="main" class=${page === "join" || page === "teach" ? "narrow" : ""} key=${getLang()}>
       ${page === "join" ? html`<${Join}/>`
         : page === "teach" ? html`<${TeacherStart}/>`
         : page === "demo" ? html`<${Dashboard}/>`
         : html`<${Home}/>`}
-    </main>`;
+    </main>
+    ${["join", "teach", "demo"].includes(page) && html`<${Pal} tips=${TIPS()[page === "join" ? "visitor" : "teacher"]}/>`}`;
 }
 
 setLang(getLang());

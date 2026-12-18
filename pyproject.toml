@@ -1,5 +1,5 @@
 [project]
-name = "layerwise"
+name = "studybuddy"
 version = "1.0.0"
 description = "A teaching assistant that gives one class the same goals by different routes."
 requires-python = ">=3.12"

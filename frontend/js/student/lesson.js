@@ -1,6 +1,7 @@
 import { html, useState, useEffect, useLoad, tr, uid, store, getLang } from "../lib.js";
 import { api, sendKept } from "../api.js";
-import { ErrorNote, Formula, Loading, ReadAloud } from "../ui/common.js";
+import { ErrorNote, Formula, Loading, ReadAloud, Rich, StepBar } from "../ui/common.js";
+import { Confetti, comfort, praise, say, Says } from "../ui/buddy.js";
 import { NetworkMap } from "../ui/map.js";
 import { Feedback, Question } from "../ui/question.js";
 import { Demo } from "../demos/index.js";
@@ -27,6 +28,16 @@ const STEP_NAMES = () => ({
   check: tr("Check", "Check"),
 });
 
+const BUDDY_LINES = () => ({
+  predict: tr("What's your guess? No pressure!", "Aapka andaaza kya hai? Tension nahi!"),
+  play: tr("Drag things around and see what changes.", "Cheezein hila kar dekhein ki kya badalta hai."),
+  explain: tr("Take your time. I can put it another way too.", "Aaram se. Main dusre tareeke se bhi bata sakta hoon."),
+  example: tr("Let's walk through one together.", "Chaliye, ek saath karte hain."),
+  try: tr("Your turn! Hints are free.", "Aapki baari! Hint lene mein koi nuksaan nahi."),
+  check: tr("You've got this!", "Aap kar lenge!"),
+  review: tr("A quick one, to keep it fresh.", "Ek chhota sa, taaki yaad taaza rahe."),
+});
+
 /** The order changes with the level: someone who knows more meets the problem first. */
 function stepsFor(lesson) {
   const has = { predict: lesson.predict, play: lesson.demo, explain: lesson.cards.length, example: lesson.example, try: true, check: true };
@@ -43,12 +54,12 @@ function Predict({ predict, onDone }) {
   const [shown, setShown] = useState(false);
   return html`
     <div class="sheet-surface">
-      <h2>${predict.q}</h2>
+      <h2><${Rich} text=${predict.q}/></h2>
       <p class="muted">${tr("Guess first. Nothing is scored here.", "Pehle andaaza lagayein. Yahan kuch score nahi hota.")}</p>
-      ${predict.options.map((option, i) => html`
-        <button class="option" key=${i} disabled=${shown} aria-pressed=${String(choice === i)} onClick=${() => setChoice(i)}>
-          <b>${"ABCD"[i]}</b><span>${option}</span>
-        </button>`)}
+      <div class="choices">${predict.options.map((option, i) => html`
+        <button class=${`option ${shown && i === predict.answer ? "right" : ""}`} key=${i} disabled=${shown} aria-pressed=${String(choice === i)} onClick=${() => setChoice(i)}>
+          <b>${"ABCD"[i]}</b><span><${Rich} text=${option}/></span>
+        </button>`)}</div>
       <div aria-live="polite">
         ${shown && html`<div class="note"><p><b>${choice === predict.answer
           ? tr("You guessed right.", "Aapka andaaza sahi tha.") : tr(`It is ${"ABCD"[predict.answer]}.`, `Jawab ${"ABCD"[predict.answer]} hai.`)}</b> ${predict.reveal}</p></div>`}
@@ -72,8 +83,8 @@ function Example({ example }) {
   return html`
     <div class="sheet-surface">
       <h2>${finish ? tr("Finish this example", "Is example ko poora karein") : tr("A worked example", "Ek solved example")}</h2>
-      <p>${example.setup}</p>
-      <ol class="worked">${example.steps.map((s, i) => html`<li key=${i}>${s}</li>`)}</ol>
+      <p><${Rich} text=${example.setup}/></p>
+      <ol class="worked">${example.steps.map((s, i) => html`<li key=${i}><${Rich} text=${s}/></li>`)}</ol>
       ${finish && html`
         <form onSubmit=${check}>
           <div class="field">
@@ -95,6 +106,7 @@ function Explain({ concept, lesson, name, onLevel }) {
   const another = async () => {
     setBusy(true);
     setError(null);
+    say(tr("Let me try that another way…", "Ise dusre tareeke se batata hoon…"), "think");
     try {
       const data = await api.post("/explain", { concept, level: lesson.level, seen: versions.length });
       if (data.writing) setError(new Error(tr("Still being written. Try again in a few seconds.", "Abhi likha ja raha hai. Kuch second mein try karein.")));
@@ -109,13 +121,13 @@ function Explain({ concept, lesson, name, onLevel }) {
 
   return html`
     <div>
-      ${lesson.analogy && html`<p class="note">${lesson.analogy}</p>`}
-      <div class="cards">${lesson.cards.map((card, i) => html`<p key=${i}>${card}</p>`)}</div>
+      ${lesson.analogy && html`<div class="picture"><span>${tr("Picture it", "Aise sochein")}</span><p>${lesson.analogy}</p></div>`}
+      <div class="cards">${lesson.cards.map((card, i) => html`<p key=${i}><${Rich} text=${card}/></p>`)}</div>
       ${FORMULAS[concept] && lesson.level !== "new" && html`<${Formula} tex=${FORMULAS[concept]}/>`}
       ${versions.map((cards, i) => html`
         <section key=${i}>
           <h3>${tr("Another way to see it", "Ise aise bhi samjhein")}</h3>
-          <div class="cards">${cards.map((card, k) => html`<p key=${k}>${card}</p>`)}</div>
+          <div class="cards">${cards.map((card, k) => html`<p key=${k}><${Rich} text=${card}/></p>`)}</div>
           <p class="small muted">${tr("Written by AI", "AI ne likha")}</p>
         </section>`)}
       ${lesson.written_by_ai && html`<p class="small muted">${tr("Written by AI", "AI ne likha")}${lesson.checked ? "" : `. ${tr("Your teacher has not checked it yet.", "Teacher ne abhi check nahi kiya.")}`}</p>`}
@@ -138,6 +150,8 @@ function Mastered({ concept }) {
   const next = data.next && data.concepts.find((c) => c.id === data.next.concept);
   return html`
     <div class="screen">
+      <${Confetti}/>
+      <${Says} text=${tr("You did it! I'm so proud.", "Aapne kar dikhaya! Maza aa gaya.")} mood="wow"/>
       <h2 aria-live="polite">${tr(`You have learned ${name}.`, `Aapne ${name} seekh liya.`)}</h2>
       <div class="board"><${NetworkMap} concepts=${data.concepts} celebrate=${concept} next=${next?.id} href=${(c) => `#/learn/${c.id}`}/></div>
       <p class="row">
@@ -154,6 +168,7 @@ function Practice({ concept, phase, onPassed, onCheck, onWaiting }) {
   const [solved, setSolved] = useState(null);
   const [failed, setFailed] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [marks, setMarks] = useState([]); // how the last few questions went, for the dots
 
   const next = () => { setResult(null); setSolved(null); setFailed(null); setTurn(turn + 1); };
   const guard = async (work) => {
@@ -170,12 +185,17 @@ function Practice({ concept, phase, onPassed, onCheck, onWaiting }) {
     try {
       const got = await sendKept("/answer", { question_id: question.id, ...body }, onWaiting);
       setResult(got);
+      (got.correct ? praise : comfort)();
+      if (!got.retry) setMarks([...marks, got.correct].slice(-8));
       if (got.just_mastered) store.set("celebrate", concept);
     } finally {
       setBusy(false);
     }
   });
-  const hint = () => guard(async () => set({ ...question, ...(await api.post("/hint", { question_id: question.id })) }));
+  const hint = () => guard(async () => {
+    set({ ...question, ...(await api.post("/hint", { question_id: question.id })) });
+    say(tr("Here's a little nudge.", "Yeh lijiye, ek chhota ishaara."), "think");
+  });
   const solution = () => guard(async () => setSolved((await api.post("/solution", { question_id: question.id })).steps));
 
   if (loading) return html`<${Loading}/>`;
@@ -185,9 +205,12 @@ function Practice({ concept, phase, onPassed, onCheck, onWaiting }) {
   return html`
     <div>
       ${phase === "check" && html`<p class="muted">${tr("No hints now. Show what you can do on your own.", "Ab hints nahi. Dikhayein ki aap khud kya kar sakte hain.")}</p>`}
-      <${Question} key=${turn} question=${question} result=${result} solved=${solved} busy=${busy}
+      <div class="dots" aria-hidden="true">${marks.map((right, i) => html`<i key=${i} class=${right ? "y" : "n"}></i>`)}${!finished && html`<i class="now"></i>`}</div>
+      <${Question} key=${`${turn}-${question.id}`} question=${question} result=${result} solved=${solved} busy=${busy}
         onAnswer=${answer} onHint=${hint} onSolution=${solution}/>
       <${ErrorNote} error=${failed}/>
+      ${failed?.status === 503 && question.type === "short" && html`
+        <p><button class="btn" onClick=${next}>${tr("Continue with another question", "Dusre sawal ke saath aage badhein")}</button></p>`}
       <div aria-live="polite">
         ${result?.revisit && html`
           <div class="note"><h3>${tr("This has come up twice", "Yeh do baar hua hai")}</h3><p>${result.revisit.fix}</p>
@@ -308,19 +331,17 @@ export function LessonScreen({ concept, onWaiting }) {
       <header class="lesson-head">
         <p class="small"><a href="#/map">${tr("Map", "Map")}</a> / ${levelName(data.level)}</p>
         <h1>${info.name}</h1>
-        <p class="muted">${info.goal}</p>
+        <p class="goal"><mark>${info.goal}</mark></p>
       </header>
 
       ${!review && html`
-        <ol class="steps" aria-label=${tr("Lesson steps", "Lesson ke steps")}>
-          ${steps.map((name, i) => html`
-            <li key=${name}><button class=${i < at ? "done" : ""} aria-current=${name === current ? "step" : null}
-              onClick=${() => goStep(name)}>${STEP_NAMES()[name]}</button></li>`)}
-        </ol>`}
+        <${StepBar} names=${steps.map((name) => STEP_NAMES()[name])} at=${at} label=${tr("Lesson steps", "Lesson ke steps")}
+          onStep=${(i) => goStep(steps[i])}/>`}
       ${review && html`<p class="note">${tr("Time for a quick review, so it stays with you.", "Ek chhota review, taaki yaad rahe.")}</p>`}
       ${data.hidden && html`<p class="note">${tr("Your teacher has hidden this explanation.", "Aapke teacher ne yeh explanation chhupa di hai.")}</p>`}
 
       <div class="screen" key=${current}>
+        <${Says} text=${BUDDY_LINES()[current]}/>
         ${current === "predict" && html`<${Predict} predict=${data.predict} onDone=${goNext}/>`}
         ${current === "play" && html`<${Demo} concept=${data.demo} goal=${data.play.goal} notice=${data.play.notice}/>`}
         ${current === "explain" && html`<${Explain} concept=${concept} lesson=${data} name=${info.name} onLevel=${setLevel}/>`}

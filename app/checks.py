@@ -35,14 +35,19 @@ def bad_arithmetic(text: str) -> list[str]:
     return wrong
 
 
-def lesson_problems(cards: list[str], level: str, extra: str = "") -> list[str]:
+_FORMULA = re.compile(r"[=^$\\]")
+# Other subjects need plain signs: prices, code and word equations are not algebra.
+_LATEX = re.compile(r"\\(?:frac|sqrt|cdot|times|sum|int|left|text|[(\[])")
+
+
+def lesson_problems(cards: list[str], level: str, extra: str = "", *, any_subject: bool = False) -> list[str]:
     problems = [
         f"a card has more than {WORD_LIMITS[level]} words"
         for card in cards
         if len(card.split()) > WORD_LIMITS[level]
     ]
     text = "\n".join([*cards, extra])
-    if level == "new" and re.search(r"[=^$\\]", text):
+    if level == "new" and (_LATEX if any_subject else _FORMULA).search(text):
         problems.append("a lesson for new learners has a formula")
     problems += [f"wrong arithmetic: {found}" for found in bad_arithmetic(text)]
     return problems
@@ -60,6 +65,11 @@ def question_problems(question: dict, known_ideas: set[str]) -> list[str]:
     text = " ".join([question["q"], question["why"], *question["hints"]])
     problems += [f"wrong arithmetic: {found}" for found in bad_arithmetic(text)]
     return problems
+
+
+def rubric_is_sound(rubric: list[str]) -> bool:
+    """Each line must be one idea to look for. Score bands cannot be marked as met or missing."""
+    return 2 <= len(rubric) <= 4 and not any(re.search(r"\d\s*(points?|marks?)\b", line, re.I) for line in rubric)
 
 
 def _plain(text: str) -> str:

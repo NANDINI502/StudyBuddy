@@ -88,8 +88,10 @@ def answer(page, nickname, right=True):
 def make_class(page, site, name, custom=False):
     page.goto(f"{site}#/teach")
     page.get_by_label("Class name").fill(name)
-    if custom:
-        page.get_by_label("My own topic, from my notes").check()
+    domain, subject, topic = (("Science", "Biology", "Photosynthesis") if custom else
+                              ("Computer science and AI", "Machine learning", "Neural networks (ready to use)"))
+    for choice in (domain, subject, topic):
+        page.get_by_role("radio", name=choice, exact=True).check()
     page.get_by_role("button", name="Create class").click()
     code = page.locator(".big-code").inner_text()
     page.get_by_role("link", name="Open the dashboard").click()
@@ -267,7 +269,7 @@ def test_a_student_can_get_through_by_keyboard(site, opened):
     expect(pupil.locator(".feedback")).to_be_visible()
 
 
-MAP = {"concepts": [
+MAP = {"goal_parts": [], "concepts": [
     {"id": f"k{n}", "name": f"Leaf idea {n}", "goal": f"Explain leaf idea {n}", "needs": [f"k{n - 1}"] if n > 1 else [],
      "wrong_ideas": [{"name": "plants eat soil", "fix": "Plants make their food from air and water."}]}
     for n in range(1, 6)], "not_covered": ["the light independent reactions"]}
@@ -275,7 +277,7 @@ MAP = {"concepts": [
 LESSON = {
     "cards": ["A leaf takes in light and uses it to make sugar."], "example_setup": "A plant sits by a window.",
     "example_steps": ["Light reaches the leaf.", "The leaf makes sugar."], "predict_q": "What happens in the dark?",
-    "predict_options": ["It stops", "It speeds up", "Nothing changes"], "predict_answer": 0,
+    "predict_options": ["It stops", "It speeds up", "Nothing changes"], "predict_right": "It stops",
     "predict_reveal": "It stops. Light is needed.", "not_covered": [],
 }
 
@@ -296,8 +298,10 @@ def test_a_teacher_builds_a_course_from_notes(site, opened, fake):
     teacher, pupil = opened(), opened()
     code, dashboard = make_class(teacher, site, "Biology", custom=True)
     teacher.goto(f"{dashboard}/course")
-    teacher.get_by_label("Topic").fill("Photosynthesis")
-    teacher.get_by_label("What should students be able to do at the end?").fill("Explain how plants make food")
+    expect(teacher.get_by_label("Topic")).to_have_value("Biology: Photosynthesis")
+    expect(teacher.get_by_label("What should students be able to do at the end?")).to_have_value(re.compile("plants make food"))
+    join(pupil, site, code, "Farah")
+    expect(pupil.get_by_text("Your teacher is still preparing it.", exact=False)).to_be_visible()
     teacher.get_by_label("Your notes (optional)").fill("Leaves use light, water and carbon dioxide to make sugar.")
     teacher.get_by_role("button", name="Propose a concept map").click()
     expect(teacher.get_by_text("Your notes do not cover")).to_be_visible()
@@ -309,8 +313,8 @@ def test_a_teacher_builds_a_course_from_notes(site, opened, fake):
     teacher.get_by_role("button", name="Mark as checked").click()
     expect(teacher.get_by_text("You have checked it.", exact=False)).to_be_visible()
 
-    join(pupil, site, code, "Farah")
     pupil.goto(f"{site}#/start")
+    pupil.reload()
     buttons = [pupil.get_by_role("button", name=name, exact=True)
                for name in ("I want to start somewhere else", "Start", "I don't know yet", "Building up")]
     for _ in range(12):
@@ -327,3 +331,26 @@ def test_a_teacher_builds_a_course_from_notes(site, opened, fake):
     expect(pupil.locator("svg.net [data-node]")).to_have_count(5)
     pupil.goto(f"{site}#/learn/k1")
     expect(pupil.get_by_role("heading", name="Leaf idea 1")).to_be_visible()
+
+
+def test_a_teacher_can_write_in_any_subject(site, opened):
+    page = opened(width=360)
+    page.goto(f"{site}#/teach")
+    page.get_by_label("Class name").fill("Music club")
+    create = page.get_by_role("button", name="Create class")
+    page.get_by_role("radio", name="Another domain").check()
+    page.get_by_label("Name of the subject").fill("Music")
+    expect(create).to_be_disabled()
+    page.get_by_label("Name of the topic").fill("Rhythm and taal")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    create.click()
+    page.get_by_role("link", name="Set up the course").click()
+    expect(page.get_by_label("Topic")).to_have_value("Music: Rhythm and taal")
+
+
+def test_the_demo_class_fills_itself(site, opened):
+    page = opened()
+    page.goto(f"{site}#/demo")
+    # The first visit runs the whole simulation.
+    expect(page.get_by_role("row", name=re.compile("Aarav"))).to_be_visible(timeout=30_000)
+    expect(page.locator("tbody tr")).to_have_count(24)

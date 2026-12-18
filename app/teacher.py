@@ -88,7 +88,7 @@ def dashboard(conn, cls, lang: str) -> dict:
             "id": student.id, "nickname": student.nickname,
             "level": student.forced or student.level, "forced": bool(student.forced),
             "current": pick(current["name"], lang) if current else None,
-            "mastered": sum(bool(r.mastered_at) for r in records[student.id]),
+            "mastered": sum(bool(r.mastered_at and course.concept(r.concept)) for r in records[student.id]),
             "last_active": student.last_active.isoformat() + "Z",
             "help": _need_help(course, records[student.id], lang),
             "open_ideas": sorted(ever - put_right),
@@ -107,7 +107,7 @@ def dashboard(conn, cls, lang: str) -> dict:
                            .order_by(db.reports.c.created_at.desc()).limit(20)).all()
     return {
         "class": {"id": cls.id, "name": cls.name, "code": cls.code, "demo": cls.is_demo,
-                  "builtin": course.id == BUILTIN, "lang": cls.lang},
+                  "builtin": course.id == BUILTIN, "ready": course.ready, "lang": cls.lang},
         "concepts": [{"id": c["id"], "name": pick(c["name"], lang), "needs": c["needs"],
                       "x": c["x"], "y": c["y"], "mastered": mastered[c["id"]]}
                      for c in course.concepts],
@@ -374,7 +374,7 @@ def reteach(cls, idea_id: str, lang: str) -> dict | None:
 
     def write():
         lessons.need_quota(cls.id, None)
-        system = prompts.RETEACH.format(idea=text["name"], fix=text["fix"], language_rule=prompts.LANGUAGE[lang])
+        system = prompts.RETEACH.format(course=course.title, idea=text["name"], fix=text["fix"], language_rule=prompts.LANGUAGE[lang])
         plan, _ = llm.run("reteach", "write", system, "Write the plan.", schemas.Reteach, class_id=cls.id)
         return plan.model_dump()
 

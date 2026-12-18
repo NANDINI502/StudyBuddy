@@ -27,6 +27,9 @@ def left(conn, *, class_id: str | None, student_id: str | None) -> int:
         limits.append(settings().per_student_per_day - _count(conn, db.llm_usage.c.student_id, student_id))
     if class_id:
         limits.append(settings().per_class_per_day - _count(conn, db.llm_usage.c.class_id, class_id))
+    elif student_id:
+        # Everyone learning without a class shares one allowance, or new visitors could use it all up.
+        limits.append(settings().per_class_per_day - _count(conn, db.llm_usage.c.class_id, None))
     return max(0, min(limits)) if limits else 0
 
 

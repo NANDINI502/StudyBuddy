@@ -45,6 +45,13 @@ def count_wrong_guess(address: str):
         done = conn.execute(update(db.guesses).where(*where).values(count=db.guesses.c.count + 1))
         if not done.rowcount:
             conn.execute(insert(db.guesses).values(address=address, window=_window(), count=1))
+        return conn.scalar(select(db.guesses.c.count).where(*where))
+
+
+def limit_new(kind: str, address: str, most: int):
+    """Slow down one address that keeps creating things. Call it outside any open transaction."""
+    if count_wrong_guess(f"{kind}:{address}"[:64]) > most:
+        raise HTTPException(429, "Too many new starts from this network. Wait 10 minutes, then try again.")
 
 
 def student(conn, token: str | None):

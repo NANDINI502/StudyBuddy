@@ -1,35 +1,49 @@
 import { html, useState, useEffect, useRef, getLang, setLang, tr } from "../lib.js";
-
-export const Mark = () => html`
-  <svg viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M7 16 17 7M7 16l10 9M17 7l8 9M17 25l8-9" stroke="#7fa398" stroke-width="2.2" fill="none"/>
-    <circle cx="7" cy="16" r="5" fill="#143a33"/><circle cx="17" cy="7" r="4" fill="#143a33"/>
-    <circle cx="17" cy="25" r="4" fill="#143a33"/><circle cx="25" cy="16" r="5" fill="#ffd84d" stroke="#143a33" stroke-width="2"/>
-  </svg>`;
+import { Face } from "./buddy.js";
 
 export const LangSwitch = ({ onChange }) => html`
   <div class="lang" role="group" aria-label=${tr("Language", "Bhasha")}>
     ${[["en", "English"], ["hi", "Hinglish"]].map(([code, name]) => html`
       <button key=${code} type="button" aria-pressed=${String(getLang() === code)}
-        onClick=${() => { setLang(code); onChange?.(code); }}>${name}</button>`)}
+        onClick=${() => (onChange ?? setLang)(code)}>${name}</button>`)}
   </div>`;
 
-export function Header({ home = "#/", links = [], current, onLang, children }) {
+/** Numbered dots joined by a line. With onStep each one is a button, without it they only show the way. */
+export const StepBar = ({ names, at, label, onStep }) => html`
+  <ol class=${onStep ? "steps" : "journey"} aria-label=${label}>
+    ${names.map((name, i) => {
+      const inside = html`<i aria-hidden="true">${i < at ? html`<${Icon} name="check"/>` : i + 1}</i><span>${name}</span>`;
+      const look = `step-link ${i < at ? "done" : ""}`;
+      const now = i === at ? "step" : null;
+      return html`<li key=${i} class=${i <= at ? "reached" : ""}>${onStep
+        ? html`<button class=${look} aria-current=${now} onClick=${() => onStep(i)}>${inside}</button>`
+        : html`<span class=${look} aria-current=${now}>${inside}</span>`}</li>`;
+    })}
+  </ol>`;
+
+const JOURNEY = () => [tr("Join", "Join"), tr("Level", "Level"), tr("Learn", "Seekhein"), tr("Check", "Check")];
+
+/** `step` shows a new student where they are on the way in; everyone else gets page links. */
+export function Header({ home = "#/", links = [], current, step, onLang, children }) {
   return html`
     <header class="top">
-      <a class="wordmark" href=${home}><${Mark}/> Layerwise</a>
+      <a class="wordmark" href=${home}><${Face}/><span>Study<b>Buddy</b></span></a>
       ${links.length
         ? html`<nav>${links.map(([href, name]) => html`
             <a key=${href} href=${href} aria-current=${current === href ? "page" : null}>${name}</a>`)}</nav>`
-        : html`<span class="spacer"></span>`}
+        : step !== undefined
+          ? html`<${StepBar} names=${JOURNEY()} at=${step} label=${tr("Your way in", "Aapka raasta")}/>`
+          : html`<span class="spacer"></span>`}
       ${children}
       <${LangSwitch} onChange=${onLang}/>
     </header>`;
 }
 
+export const Hop = () => html`<span class="hop" aria-hidden="true"><i></i><i></i><i></i></span>`;
+
 export const Loading = ({ text }) => html`
   <div class="loading" role="status" aria-live="polite">
-    <span class="loading-mark" aria-hidden="true"></span>
+    <${Hop}/>
     <span>${text ?? tr("Loading", "Load ho raha hai")}</span>
   </div>`;
 
@@ -44,7 +58,7 @@ export function Slider({ label, value, min, max, step, onInput, format = (v) => 
   return html`
     <div class="slider">
       <label><span>${label}</span> <output>${format(value)}</output>
-        <input type="range" min=${min} max=${max} step=${step} value=${value}
+        <input type="range" min=${min} max=${max} step=${step} value=${value} style=${`--v:${((value - min) / (max - min)) * 100}%`}
           aria-label=${label} aria-valuetext=${String(format(value))}
           onInput=${(e) => onInput(Number(e.target.value))}/>
       </label>
@@ -66,7 +80,7 @@ export function ReadAloud({ text }) {
   const toggle = () => {
     window.speechSynthesis.cancel();
     if (speaking) return setSpeaking(false);
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(text.replace(/```\w*|`/g, ""));
     utterance.lang = "en-IN";
     utterance.onend = () => setSpeaking(false);
     setSpeaking(true);
@@ -97,6 +111,11 @@ export function Formula({ tex, label }) {
   }, [tex]);
   return html`<div class="formula" ref=${node} role="math" aria-label=${label ?? tex}>${label ?? tex}</div>`;
 }
+
+/** Text that may hold code between backticks, the way the model writes it. */
+export const Rich = ({ text }) => text.split(/```(?:\w*\n)?([\s\S]*?)```/).map((part, i) => (i % 2
+  ? html`<code class="block">${part.trim()}</code>`
+  : part.split(/`([^`\n]+)`/).map((piece, k) => (k % 2 ? html`<code>${piece}</code>` : piece))));
 
 export const Icon = ({ name }) => {
   const paths = {

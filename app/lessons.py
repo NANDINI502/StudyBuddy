@@ -1,5 +1,6 @@
 """Lessons: built in ones are read from files, others are written once per class and stored."""
 
+import logging
 from datetime import timedelta
 
 from sqlalchemy import insert, select, update
@@ -7,6 +8,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app import checks, db, llm, prompts, quota
 from app.course import BUILTIN, Course, builtin, pick
+
+log = logging.getLogger("layerwise.lessons")
 
 LEASE = timedelta(seconds=60)
 MAX_VERSIONS = 3
@@ -146,7 +149,7 @@ def write_lesson(cls, course: Course, concept_id, level, lang, student_id):
 
     def write():
         need_quota(cls.id, student_id)
-        system = prompts.LESSON_WRITER.format(
+        system = prompts.LESSON_WRITER.format(course=course.title,
             goal=pick(concept["goal"], lang), level_rules=prompts.LEVEL_RULES[level],
             mastered_concepts=", ".join(names[:position]) or "nothing yet",
             later_concepts=", ".join(names[position + 1:]) or "nothing", interest="none",
@@ -154,12 +157,14 @@ def write_lesson(cls, course: Course, concept_id, level, lang, student_id):
             language_rule=prompts.LANGUAGE[lang])
         user = f"Concept: {pick(concept['name'], lang)}\n{notes}"
         for _ in range(2):
-            lesson, _model = llm.run("lesson", "write", system, user, llm_schema("Lesson"),
+            lesson, _model = llm.run("lesson", "lesson", system, user, llm_schema("Lesson"),
                                      class_id=cls.id, student_id=student_id)
             example = "\n".join([lesson.example_setup, *lesson.example_steps])
-            if (not checks.lesson_problems(lesson.cards, level, example)
-                    and 0 <= lesson.predict_answer < len(lesson.predict_options)):
-                return lesson.model_dump()
+            if (not checks.lesson_problems(lesson.cards, level, example, any_subject=course.id != BUILTIN)
+                    and lesson.predict_right in lesson.predict_options):
+                return {**lesson.model_dump(exclude={"predict_right"}),
+                        "predict_answer": lesson.predict_options.index(lesson.predict_right),
+                        "not_covered": lesson.not_covered if notes else []}
         raise llm.Unavailable("rejected")
 
     return once(cls.id, concept_id, "lesson", level, lang, write)
@@ -204,15 +209,15 @@ def write_questions(cls, course: Course, concept_id, lang, student_id):
 
     def write():
         need_quota(cls.id, student_id)
-        system = prompts.QUESTION_WRITER.format(
+        system = prompts.QUESTION_WRITER.format(course=course.title,
             concept=pick(concept["name"], lang), goal=pick(concept["goal"], lang),
             wrong_ideas="; ".join(f"{k}: {v}" for k, v in ideas.items()) or "none, always null",
             language_rule=prompts.LANGUAGE[lang])
         passed, short = [], None
         for _ in range(2):  # one rewrite for whatever fails
-            batch, _model = llm.run("questions", "write", system, notes or "No notes.",
+            batch, _model = llm.run("questions", "author", system, notes or "No notes.",
                                     llm_schema("QuestionSet"), class_id=cls.id, student_id=student_id)
-            if not short and 2 <= len(batch.rubric) <= 4:
+            if not short and checks.rubric_is_sound(batch.rubric):
                 short = {"type": "short", "tier": 2,
                          lang: {"q": batch.short_question, "rubric": batch.rubric}}
             sound = [
@@ -223,6 +228,7 @@ def write_questions(cls, course: Course, concept_id, lang, student_id):
             if sound:
                 agreed = _blind_solve(cls, sound, student_id)
                 passed += [q for q, ok in zip(sound, agreed) if ok]
+            log.info("questions written=%s sound=%s passed=%s", len(batch.questions), len(sound), len(passed))
             if len(passed) >= 5:
                 break
 
@@ -258,7 +264,7 @@ def another_way(cls, course: Course, concept_id, level, lang, interest, seen, st
 
     def write():
         need_quota(cls.id if cls else None, student_id)
-        system = prompts.EXPLAIN.format(
+        system = prompts.EXPLAIN.format(course=course.title,
             concept=pick(concept["name"], lang), goal=pick(concept["goal"], lang),
             level_rules=prompts.LEVEL_RULES[level], interest=interest,
             language_rule=prompts.LANGUAGE[lang])
@@ -269,7 +275,7 @@ def another_way(cls, course: Course, concept_id, level, lang, interest, seen, st
                                  llm_schema("Explanation"), class_id=cls.id if cls else None,
                                  student_id=student_id)
         cards = result.cards[:2]
-        if not cards or checks.lesson_problems(cards, level):
+        if not cards or checks.lesson_problems(cards, level, any_subject=course.id != BUILTIN):
             raise llm.Unavailable("rejected")
         return {"cards": cards}
 
